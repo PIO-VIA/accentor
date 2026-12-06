@@ -37,11 +37,11 @@ jobs:
 
       - name: Lint and format check (ruff)
         run: |
-          ruff check src tests
-          ruff format --check src tests
+          ruff check src tests scripts
+          ruff format --check src tests scripts
 
       - name: Type check (mypy --strict)
-        run: mypy src tests
+        run: mypy src tests scripts
 
       - name: Run test suite with coverage (pytest)
         run: pytest --cov=accent_hold --cov-report=term-missing

@@ -11,4 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial repository foundation (`src/` layout, PEP 621 `pyproject.toml`, `Makefile`, `ruff`, `mypy --strict`, `pytest`, `pre-commit`, GitHub Actions CI).
 - Open-source governance and documentation (`LICENSE`, `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `docs/architecture.md`, `docs/performance.md`, `docs/manual-testing.md`).
-- Architecture Decision Records (`docs/decisions/0001` through `0017`), migrating decisions D1–D15 and recording package layout and build backend choices.
+- Architecture Decision Records (`docs/decisions/0001` through `0019`), migrating decisions D1–D15 and recording package layout, build backend, D-Bus naming, and typed immutable core actions.
+- Pure-Python core (`HoldCore` state machine, immutable typed actions, `HoldConfig`, `RankContext`, `CursorRect`, `LanguageProvider`/`Ranker`/`PopupPresenter` protocols, centralized `constants.py`).
+- Strict TOML language pack loader with single-code-point uppercase validation (`ß` trap) and bundled French language pack (`data/languages/fr.toml`).
+- `StaticRanker`, unit tests, Hypothesis property tests proving all 6 state-machine invariants (100% branch coverage), and reproducible core benchmark (`scripts/measure.py`).

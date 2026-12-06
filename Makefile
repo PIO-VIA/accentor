@@ -18,14 +18,14 @@ venv: ## Create local virtual environment and install dev dependencies
 	$(VENV)/bin/pip install -e ".[dev]"
 
 format: ## Format Python code with ruff
-	$(RUFF) format src tests
+	$(RUFF) format src tests scripts
 
 lint: ## Run ruff linter and formatting check
-	$(RUFF) check src tests
-	$(RUFF) format --check src tests
+	$(RUFF) check src tests scripts
+	$(RUFF) format --check src tests scripts
 
 typecheck: ## Run strict static type checking with mypy
-	$(MYPY) src tests
+	$(MYPY) src tests scripts
 
 test: ## Run test suite with pytest
 	$(PYTEST)
