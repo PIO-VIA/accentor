@@ -7,7 +7,7 @@ RUFF := $(if $(BIN),$(BIN)/ruff,ruff)
 MYPY := $(if $(BIN),$(BIN)/mypy,mypy)
 PYTEST := $(if $(BIN),$(BIN)/pytest,pytest)
 
-.PHONY: help venv format lint lint-js typecheck test test-js cov check install install-extension uninstall clean
+.PHONY: help venv format lint lint-js typecheck test test-js cov check dist install install-extension uninstall clean
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -40,6 +40,9 @@ cov: ## Run test suite with branch coverage report
 	$(PYTEST) --cov=accentor --cov-report=term-missing
 
 check: lint lint-js typecheck cov test-js ## Run all quality checks (Python + JS)
+
+dist: ## Build .deb engine package and extensions.gnome.org .zip archive into dist/
+	$(PYTHON) scripts/build_packages.py
 
 install: ## Install IBus engine and GNOME extension reversibly (requires sudo for IBus XML)
 	$(PYTHON) scripts/install.py

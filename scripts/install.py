@@ -20,7 +20,13 @@ import sys
 from pathlib import Path
 
 from accentor import __version__
-from accentor.constants import APP_NAME, DBUS_BUS_NAME, DBUS_INTERFACE, EXTENSION_UUID
+from accentor.constants import (
+    APP_NAME,
+    DBUS_BUS_NAME,
+    DBUS_INTERFACE,
+    EXTENSION_UUID,
+    GSETTINGS_SCHEMA_ID,
+)
 
 SYSTEM_IBUS_COMPONENT_DIR = Path("/usr/share/ibus/component")
 GSETTINGS_SCHEMA = "org.gnome.desktop.input-sources"
@@ -31,6 +37,7 @@ EXTENSION_FILES = (
     "extension.js",
     "popup.js",
     "positioning.js",
+    "prefs.js",
     "stylesheet.css",
 )
 
@@ -111,16 +118,20 @@ def user_extension_dir() -> Path:
 
 
 def install_extension(root: Path, dest_dir: Path, *, dry_run: bool) -> None:
-    """Copy extension files and the shared D-Bus XML into the user's GNOME Shell extensions dir."""
+    """Copy extension files, shared D-Bus XML, and compiled GSettings schema into dest_dir."""
     print(f"[ext] Install GNOME Shell extension to {dest_dir}")
     src_ext = root / "extension"
     dbus_xml_src = root / "data" / "dbus" / f"{DBUS_INTERFACE}.xml"
     dbus_xml_dst = dest_dir / "dbus" / f"{DBUS_INTERFACE}.xml"
+    schema_src = root / "data" / "schemas" / f"{GSETTINGS_SCHEMA_ID}.gschema.xml"
+    schema_dir = dest_dir / "schemas"
+    schema_dst = schema_dir / schema_src.name
 
     if dry_run:
         for name in EXTENSION_FILES:
             print(f"  copy {src_ext / name} -> {dest_dir / name}")
         print(f"  copy {dbus_xml_src} -> {dbus_xml_dst}")
+        print(f"  copy {schema_src} -> {schema_dst} && glib-compile-schemas {schema_dir}")
         return
 
     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -128,6 +139,10 @@ def install_extension(root: Path, dest_dir: Path, *, dry_run: bool) -> None:
         shutil.copy2(src_ext / name, dest_dir / name)
     dbus_xml_dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(dbus_xml_src, dbus_xml_dst)
+    schema_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(schema_src, schema_dst)
+    glib_compile = _which("glib-compile-schemas")
+    _run([glib_compile, "--strict", str(schema_dir)], dry_run=False)
 
 
 def main(argv: list[str] | None = None) -> int:
