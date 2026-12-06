@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# French accent variants pack for accent-hold.
+
+[meta]
+code = "fr"
+name = "Français"
+
+[variants]
+a = ["à", "â", "æ"]
+e = ["é", "è", "ê", "ë"]
+i = ["î", "ï"]
+o = ["ô", "œ"]
+u = ["ù", "û", "ü"]
+c = ["ç"]
+y = ["ÿ"]
+
+# Uppercase variants are derived automatically with str.upper() (e.g. 'œ' -> 'Œ').
+# Add explicit single-code-point overrides below only when str.upper() produces >1 character.
+[uppercase_overrides]
