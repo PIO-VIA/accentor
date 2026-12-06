@@ -65,6 +65,18 @@ exec /usr/bin/python3 -m accentor.engine.main "\$@"
 EOF
 chmod 0755 "$USER_LIBEXEC/ibus-engine-$APP_NAME"
 
+cat > "$USER_LIBEXEC/ibus-setup-$APP_NAME" <<EOF
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+if ! gnome-extensions prefs "$EXT_UUID"; then
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send 'Accentor' 'Log out and log back in once so GNOME Shell loads Accentor preferences.'
+    fi
+    exit 1
+fi
+EOF
+chmod 0755 "$USER_LIBEXEC/ibus-setup-$APP_NAME"
+
 cat > "$USER_BIN/accentor-setup" <<EOF
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -91,6 +103,7 @@ sed \
     -e "s|@DBUS_BUS_NAME@|$DBUS_BUS_NAME|g" \
     -e "s|@APP_NAME@|$APP_NAME|g" \
     -e "s|@EXEC_PATH@|$USER_LIBEXEC/ibus-engine-$APP_NAME|g" \
+    -e "s|@SETUP_PATH@|$USER_LIBEXEC/ibus-setup-$APP_NAME|g" \
     -e "s|@VERSION@|$VERSION|g" \
     "$SCRIPT_DIR/data/ibus/$APP_NAME.xml.in" > "$RENDERED_XML"
 sudo install -Dm644 "$RENDERED_XML" "$SYSTEM_IBUS_XML"

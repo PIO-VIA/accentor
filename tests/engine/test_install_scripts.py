@@ -34,6 +34,7 @@ def test_render_component_xml_substitutes_all_placeholders() -> None:
     assert f"<name>{DBUS_BUS_NAME}</name>" in rendered
     assert f"<name>{APP_NAME}</name>" in rendered
     assert "<exec>/home/user/.local/libexec/ibus-engine-accentor --ibus</exec>" in rendered
+    assert "<setup>/home/user/.local/libexec/ibus-setup-accentor</setup>" in rendered
     assert "<layout>default</layout>" in rendered
 
 

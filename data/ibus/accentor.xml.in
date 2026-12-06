@@ -20,6 +20,7 @@
       <description>Hold keys to pick accented variants</description>
       <icon>input-keyboard</icon>
       <symbol>é</symbol>
+      <setup>@SETUP_PATH@</setup>
       <rank>50</rank>
     </engine>
   </engines>

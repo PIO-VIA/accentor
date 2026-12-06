@@ -138,9 +138,10 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("  (not present)")
 
-    # 4. Remove user-space launcher, XML copy, and .pth link.
+    # 4. Remove user-space launcher, setup helper, XML copy, and .pth link.
     user_files = (
         Path.home() / ".local" / "libexec" / f"ibus-engine-{APP_NAME}",
+        Path.home() / ".local" / "libexec" / f"ibus-setup-{APP_NAME}",
         Path.home() / ".local" / "share" / APP_NAME / f"{APP_NAME}.xml",
         _system_user_site_packages() / f"{APP_NAME}.pth",
     )

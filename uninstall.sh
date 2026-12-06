@@ -32,7 +32,7 @@ fi
 
 echo "==> [3/4] Removing user-space Accentor files and GNOME extension"
 rm -rf "$USER_EXT_DIR" "$USER_SHARE"
-rm -f "$USER_LIBEXEC/ibus-engine-$APP_NAME" "$USER_BIN/accentor-setup"
+rm -f "$USER_LIBEXEC/ibus-engine-$APP_NAME" "$USER_LIBEXEC/ibus-setup-$APP_NAME" "$USER_BIN/accentor-setup"
 if [ -f "$USER_GLIB_SCHEMAS/$GSETTINGS_SCHEMA.gschema.xml" ]; then
     rm -f "$USER_GLIB_SCHEMAS/$GSETTINGS_SCHEMA.gschema.xml"
     glib-compile-schemas "$USER_GLIB_SCHEMAS" 2>/dev/null || true

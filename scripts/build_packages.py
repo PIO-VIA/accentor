@@ -37,11 +37,18 @@ EXTENSION_FILES = (
 )
 
 
-def _render_component_xml(template: str, *, exec_path: Path, version: str) -> str:
+def _render_component_xml(
+    template: str,
+    *,
+    exec_path: Path,
+    setup_path: Path,
+    version: str,
+) -> str:
     return (
         template.replace("@DBUS_BUS_NAME@", DBUS_BUS_NAME)
         .replace("@APP_NAME@", APP_NAME)
         .replace("@EXEC_PATH@", str(exec_path))
+        .replace("@SETUP_PATH@", str(setup_path))
         .replace("@VERSION@", version)
     )
 
@@ -131,7 +138,7 @@ def build_deb_package(root: Path, out_dir: Path, *, version: str) -> Path:
             ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
         )
 
-        # 2. Engine launcher and accentor-setup CLI executables.
+        # 2. Engine launcher, GNOME Settings setup helper, and accentor-setup CLI executables.
         launcher = libexec_dir / f"ibus-engine-{APP_NAME}"
         launcher.write_text(
             "#!/bin/sh\n"
@@ -140,6 +147,21 @@ def build_deb_package(root: Path, out_dir: Path, *, version: str) -> Path:
             encoding="utf-8",
         )
         launcher.chmod(0o755)
+
+        setup_helper = libexec_dir / f"ibus-setup-{APP_NAME}"
+        setup_helper.write_text(
+            "#!/bin/sh\n"
+            "# SPDX-License-Identifier: GPL-3.0-or-later\n"
+            f'if ! gnome-extensions prefs "{EXTENSION_UUID}"; then\n'
+            "  if command -v notify-send >/dev/null 2>&1; then\n"
+            "    notify-send 'Accentor' "
+            "'Log out and log back in once so GNOME Shell loads Accentor preferences.'\n"
+            "  fi\n"
+            "  exit 1\n"
+            "fi\n",
+            encoding="utf-8",
+        )
+        setup_helper.chmod(0o755)
 
         setup_cli = bin_dir / f"{APP_NAME}-setup"
         setup_cli.write_text(
@@ -150,11 +172,12 @@ def build_deb_package(root: Path, out_dir: Path, *, version: str) -> Path:
         )
         setup_cli.chmod(0o755)
 
-        # 3. IBus component XML pointing to /usr/libexec/ibus-engine-accentor.
+        # 3. IBus component XML pointing to /usr/libexec/ibus-{engine,setup}-accentor.
         template = (root / "data" / "ibus" / f"{APP_NAME}.xml.in").read_text(encoding="utf-8")
         rendered_xml = _render_component_xml(
             template,
             exec_path=Path(f"/usr/libexec/ibus-engine-{APP_NAME}"),
+            setup_path=Path(f"/usr/libexec/ibus-setup-{APP_NAME}"),
             version=version,
         )
         (ibus_dir / f"{APP_NAME}.xml").write_text(rendered_xml, encoding="utf-8")

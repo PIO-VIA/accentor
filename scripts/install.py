@@ -54,12 +54,21 @@ def backup_path() -> Path:
     return base / APP_NAME / "input-sources.backup"
 
 
-def render_component_xml(template: str, *, exec_path: Path) -> str:
+def render_component_xml(
+    template: str,
+    *,
+    exec_path: Path,
+    setup_path: Path | None = None,
+) -> str:
     """Substitute placeholders in ``data/ibus/accentor.xml.in``."""
+    resolved_setup = (
+        setup_path if setup_path is not None else exec_path.with_name(f"ibus-setup-{APP_NAME}")
+    )
     return (
         template.replace("@DBUS_BUS_NAME@", DBUS_BUS_NAME)
         .replace("@APP_NAME@", APP_NAME)
         .replace("@EXEC_PATH@", str(exec_path))
+        .replace("@SETUP_PATH@", str(resolved_setup))
         .replace("@VERSION@", __version__)
     )
 
@@ -178,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     local_libexec = Path.home() / ".local" / "libexec"
     launcher_path = local_libexec / f"ibus-engine-{APP_NAME}"
+    setup_path = local_libexec / f"ibus-setup-{APP_NAME}"
     user_xml_dir = Path.home() / ".local" / "share" / APP_NAME
     user_xml_path = user_xml_dir / f"{APP_NAME}.xml"
     system_xml_path = SYSTEM_IBUS_COMPONENT_DIR / f"{APP_NAME}.xml"
@@ -185,11 +195,22 @@ def main(argv: list[str] | None = None) -> int:
     pth_path = user_site / f"{APP_NAME}.pth"
 
     template = (root / "data" / "ibus" / f"{APP_NAME}.xml.in").read_text(encoding="utf-8")
-    rendered_xml = render_component_xml(template, exec_path=launcher_path)
+    rendered_xml = render_component_xml(template, exec_path=launcher_path, setup_path=setup_path)
     launcher_script = (
         "#!/bin/sh\n"
         "# SPDX-License-Identifier: GPL-3.0-or-later\n"
         'exec /usr/bin/python3 -m accentor.engine.main "$@"\n'
+    )
+    setup_script = (
+        "#!/bin/sh\n"
+        "# SPDX-License-Identifier: GPL-3.0-or-later\n"
+        f'if ! gnome-extensions prefs "{EXTENSION_UUID}"; then\n'
+        "  if command -v notify-send >/dev/null 2>&1; then\n"
+        "    notify-send 'Accentor' "
+        "'Log out and log back in once so GNOME Shell loads Accentor preferences.'\n"
+        "  fi\n"
+        "  exit 1\n"
+        "fi\n"
     )
 
     print(f"[1/4] Link src/ into system Python user site-packages: {pth_path}")
@@ -197,11 +218,13 @@ def main(argv: list[str] | None = None) -> int:
         user_site.mkdir(parents=True, exist_ok=True)
         pth_path.write_text(f"{root / 'src'}\n", encoding="utf-8")
 
-    print(f"[2/4] Write user launcher script: {launcher_path}")
+    print(f"[2/4] Write user launcher & setup scripts: {launcher_path}, {setup_path}")
     if not args.dry_run:
         local_libexec.mkdir(parents=True, exist_ok=True)
         launcher_path.write_text(launcher_script, encoding="utf-8")
         launcher_path.chmod(0o755)
+        setup_path.write_text(setup_script, encoding="utf-8")
+        setup_path.chmod(0o755)
         user_xml_dir.mkdir(parents=True, exist_ok=True)
         user_xml_path.write_text(rendered_xml, encoding="utf-8")
 
