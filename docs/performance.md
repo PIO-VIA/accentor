@@ -26,7 +26,7 @@ This document tracks non-functional performance budgets and reproducible measure
 | `python3` importing `gi.repository.IBus` — `Rss` | `30,348 kB` (≈ 29.6 MiB) | Includes shared library pages |
 | `python3` importing `gi.repository.IBus` — `Pss` | `14,907 kB` (≈ 14.6 MiB) | Proportional Set Size via `/proc/<pid>/smaps_rollup`; well below the 50 MiB budget |
 | `HoldCore` benchmark (`scripts/measure.py`) | *See Phase 1 below* | Measured on 2026-12-06 |
-| Live IBus engine `Pss` and p99 latency | *Pending Phase 3* | To be recorded once `AccentHoldEngine` is running |
+| Live IBus engine `Pss` and p99 latency | *See Phase 3 below* | Measured on 2026-12-06 |
 
 ### 2026-12-06 — Phase 1 (`HoldCore` Pure Python Benchmark)
 
@@ -41,4 +41,25 @@ This document tracks non-functional performance budgets and reproducible measure
 | `HoldCore` p95 latency | `2.232 µs` | — | — |
 | `HoldCore` p99 latency | **`3.259 µs` (0.003 ms)** | `< 1000 µs` (`< 1 ms`) | Well within budget (~300× headroom) |
 | `HoldCore` max latency (110k events) | `2034.442 µs` | — | Isolated OS/GC tail outlier |
-| Benchmark process memory (`Pss` / `Rss`) | `13.9 MiB` / `21.6 MiB` | `< 50 MiB Pss` (engine) | Pure core only (IBus engine measured in Phase 3) |
+| Benchmark process memory (`Pss` / `Rss`) | `13.9 MiB` / `21.6 MiB` | `< 50 MiB Pss` (engine) | Pure core only (see live engine below) |
+
+### 2026-12-06 — Phase 3 (Live IBus Engine Measurements)
+
+- **Command**: `.venv/bin/python scripts/measure.py --live`
+- **OS / Session**: Ubuntu 26.04 LTS (`Linux-7.0.0-44-generic-x86_64`), GNOME Shell `50.1` (Wayland), IBus `1.5.34-rc2`, Python `3.14.4` (`python3-gi 3.56.2`)
+- **Live process**: `/usr/bin/python3 -m accent_hold.engine.main --ibus` (PID `678232`), after `735` real typed key events in a live desktop session.
+
+| Metric | Measured Result | Budget | Status |
+|---|---|---|---|
+| Idle / active live engine memory (`Pss`) | **`17.0 MiB`** (`17,437 kB`) | `< 50.0 MiB` | **PASS** (~2.9× headroom) |
+| Live engine `Rss` (informational) | `33.7 MiB` (`34,544 kB`) | — | Shared pages included |
+| Live key event latency — overall `p99` (`735` events) | **`436.1 µs` (`0.44 ms`)** | `< 1000 µs` (`< 1 ms`) | **PASS** (~2.3× headroom) |
+| Live key event latency — overall `mean` / `p50` / `p95` | `110.0 µs` / `58.5 µs` / `381.2 µs` | — | — |
+| Passthrough keys (`handled=False`, `225` events) `p50` / `p99` / `max` | `49.1 µs` / **`169.1 µs`** / `361.6 µs` | `< 1000 µs` | **PASS** (~5.9× headroom) |
+| Intercepted keys (`handled=True`, `510` events) `p50` / `p99` / `max` | `60.8 µs` / **`461.0 µs`** / `1835.2 µs` | `< 1000 µs` | **PASS** (includes IBus preedit/commit IPC) |
+| Fail-open recoveries (`fail_open`) | **`0`** | `0` | **PASS** |
+| Cold engine startup (median of 5 runs) | **`196.7 ms`** | — | Sub-200 ms cold import + pack load |
+
+#### Decision (ADR 0006 & ADR 0021)
+
+Every non-functional budget is satisfied with substantial headroom (`17.0 MiB Pss` vs `50 MiB`, `0.44 ms p99` vs `1 ms`, zero perceived typing latency). **Keep the engine in Python**; revisit only if future v2 dictionary/contextual ranking workloads exceed the budgets.
