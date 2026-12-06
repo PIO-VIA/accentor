@@ -17,7 +17,9 @@ This directory records all structural decisions for `accent-hold`. Decisions 000
 | [0011](0011-gsettings-configuration.md) | Use GSettings and libadwaita `prefs.js` for configuration | Accepted |
 | [0012](0012-never-intercept-system-shortcuts.md) | Never intercept Ctrl / Alt / Super shortcuts | Accepted |
 | [0013](0013-zero-keystroke-logging.md) | Privacy by design: never log typed characters | Accepted |
-| [0014](0014-gpl-3-or-later-license.md) | License under GPL-3.0-or-later | Proposed (pending confirmation before release) |
+| [0014](0014-gpl-3-or-later-license.md) | License under GPL-3.0-or-later | Accepted |
 | [0015](0015-rejected-approaches.md) | Rejected approaches (independent popup, evdev, Flatpak engine) | Accepted |
 | [0016](0016-src-package-layout.md) | Adopt standard `src/` package layout | Accepted |
 | [0017](0017-build-backend-hatchling.md) | Use `hatchling` as the PEP 621 build backend | Accepted |
+| [0018](0018-project-and-dbus-naming.md) | Project name, D-Bus identifiers, and confirmed budgets | Accepted |
+| [0019](0019-typed-immutable-core-actions.md) | Typed immutable dataclasses for core actions | Accepted |

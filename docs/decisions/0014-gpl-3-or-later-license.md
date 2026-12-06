@@ -1,6 +1,6 @@
 # ADR 0014: License Under GPL-3.0-or-later
 
-- **Status**: Proposed (migrated from D14; to be confirmed by PIO before public release)
+- **Status**: Accepted (migrated from D14; confirmed by PIO on 2026-12-06)
 - **Date**: 2026-12-05
 
 ## Context
@@ -14,4 +14,4 @@ License `accent-hold` under **GNU General Public License v3.0 or later** (`GPL-3
 ## Consequences
 
 - Compatible with `extensions.gnome.org` guidelines (🧪 final verification of EGO review rules to be performed in Phase 4).
-- Requires PIO's explicit confirmation before any public release.
+- Confirmed by PIO as the project license.
