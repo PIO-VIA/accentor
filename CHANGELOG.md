@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- Standalone **GTK4 + libadwaita Language Manager & Preferences app** (`accentor-prefs`, desktop entry `Accentor` in GNOME Applications menu, and direct launch from GNOME Settings → Keyboard → Input Sources → `⋮` → Preferences):
+  - One-click live switching between all bundled and custom user languages without restarting the engine.
+  - Interactive key-variants preview for the active language (`1:é  2:è  3:ê  4:ë`, etc.).
+  - Built-in **Create New Language Pack** dialog and **Import `.toml`** picker with strict validation (including single-code-point uppercase verification) and safe removal of custom user packs.
+  - Live controls for hold threshold (`50–2000 ms`), popup color theme (`Follow System` / `Light` / `Dark`), and popup animations.
+- Three new bundled language packs added purely via TOML data files (zero core code changes):
+  - **Deutsch** (`data/languages/de.toml`, with `"ß" = "ẞ"` uppercase override)
+  - **Italiano** (`data/languages/it.toml`)
+  - **Português** (`data/languages/pt.toml`)
+- Automated release notes extraction from `CHANGELOG.md` in GitHub Releases workflow.
+
+### Changed
+
+- `ibus-setup-accentor` now launches the standalone GTK4/libadwaita app directly so preferences open reliably even before GNOME Shell reloads or without the GNOME Shell extension enabled.
+
 ## [0.1.1] - 2026-12-06
 
 ### Added

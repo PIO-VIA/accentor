@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "accentor"
-version = "0.1.1"
+version = "0.2.0"
 description = "Hold-key accented character input method for Linux / GNOME / Wayland"
 readme = "README.md"
 license = "GPL-3.0-or-later"

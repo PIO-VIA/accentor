@@ -11,7 +11,7 @@ DBUS_BUS_NAME="io.github.pio_via.Accentor"
 DBUS_INTERFACE="io.github.pio_via.Accentor.Popup"
 GSETTINGS_SCHEMA="io.github.pio_via.Accentor"
 EXT_UUID="accentor@pio-via.github.io"
-VERSION="0.1.1"
+VERSION="0.2.0"
 
 USER_SHARE="$HOME/.local/share/$APP_NAME"
 USER_PY_DIR="$USER_SHARE/python"
