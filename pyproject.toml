@@ -78,11 +78,23 @@ select = [
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"
+explicit_package_bases = true
 strict = true
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 
+# System PyGObject bindings (python3-gi) are not installed inside the pure dev venv.
+[[tool.mypy.overrides]]
+module = ["gi", "gi.*"]
+ignore_missing_imports = true
+
+# AccentHoldEngine subclasses GObject-introspected IBus.Engine (typed as Any without stubs).
+[[tool.mypy.overrides]]
+module = ["accent_hold.engine.ibus_engine"]
+disallow_subclassing_any = false
+
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 
