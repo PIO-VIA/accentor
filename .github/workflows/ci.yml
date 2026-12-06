@@ -68,10 +68,13 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run ESLint on extension
+      - name: Run ESLint and extension geometry tests
         if: steps.check-ext.outputs.has_extension == 'true'
         run: |
-          if [ -f package.json ]; then
+          if [ -f package-lock.json ]; then
             npm ci
-            npm run lint:extension
+          elif [ -f package.json ]; then
+            npm install --no-audit --no-fund
           fi
+          npm run lint:extension
+          npm run test:extension

@@ -1,0 +1,16 @@
+{
+  "name": "accent-hold-extension-tooling",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Development tooling (ESLint and unit tests) for the accent-hold GNOME Shell extension.",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "lint:extension": "eslint extension tests/extension",
+    "test:extension": "node --test tests/extension/*.test.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "eslint": "^9.18.0"
+  }
+}
