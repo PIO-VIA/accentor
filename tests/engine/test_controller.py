@@ -7,7 +7,7 @@ import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
-from accentor.core import CursorRect, HoldCore, State
+from accentor.core import CursorRect, HoldConfig, HoldCore, State
 from accentor.engine import EngineController, NativePresenter, PrivacySafeLogger
 from accentor.engine.keymap import (
     KEYVAL_RIGHT,
@@ -324,3 +324,24 @@ def test_native_presenter_noop_select_and_hide_when_hidden() -> None:
     presenter.hide()
     assert lookup.selected == []
     assert lookup.hidden_count == 0
+
+
+def test_controller_live_reconfigure_updates_language_and_threshold() -> None:
+    """Controller reconfigure() cancels timer, hides popup, and uses new language live."""
+    ctrl, core, _, lookup, presenter, sched = _make_harness()
+    es_pack = load_language_pack(default_languages_dir() / "es.toml")
+
+    ctrl.process_key_event(ord("e"), 26, 0, "e")
+    sched.fire_latest()
+    _assert_visible(presenter, True)
+
+    ctrl.reconfigure(
+        language_provider=es_pack,
+        config=HoldConfig(hold_ms=450, language="es"),
+    )
+    _assert_state(core, State.IDLE)
+    _assert_visible(presenter, False)
+
+    assert ctrl.process_key_event(ord("n"), 57, 0, "n") is True
+    assert sched.fire_latest() is False
+    assert lookup.shown[-1] == (("ñ",), 0)

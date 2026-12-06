@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<schemalist>
+  <schema id="io.github.pio_via.Accentor" path="/io/github/pio-via/accentor/">
+    <key name="hold-ms" type="i">
+      <range min="50" max="2000"/>
+      <default>300</default>
+      <summary>Hold threshold in milliseconds</summary>
+      <description>Duration a key must be held before the accent variant popup appears.</description>
+    </key>
+
+    <key name="language" type="s">
+      <default>'fr'</default>
+      <summary>Active language pack code</summary>
+      <description>Language pack code loaded from bundled data or ~/.config/accentor/languages/.</description>
+    </key>
+
+    <key name="theme" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Popup color theme</summary>
+      <description>Follow system color scheme ('auto') or force 'light' or 'dark'.</description>
+    </key>
+
+    <key name="animations" type="b">
+      <default>true</default>
+      <summary>Enable popup animations</summary>
+      <description>Enable subtle fade and slide animations when showing or hiding the popup.</description>
+    </key>
+  </schema>
+</schemalist>

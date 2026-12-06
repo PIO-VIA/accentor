@@ -44,12 +44,20 @@ export default class AccentorExtension extends Extension {
         this._popup = null;
         this._dbusImpl = null;
         this._busOwnerId = 0;
+        this._settings = null;
+        this._settingsHandlers = [];
     }
 
     enable() {
         const dbusXml = loadSharedDbusXml(this.path);
+        this._settings = this._tryGetSettings();
+
+        const animationsEnabled = this._settings ? this._settings.get_boolean('animations') : true;
+        const themeMode = this._settings ? this._settings.get_string('theme') : 'auto';
 
         this._popup = new AccentPopup({
+            animationsEnabled,
+            themeMode,
             onVariantClicked: index => {
                 if (this._dbusImpl) {
                     this._dbusImpl.emit_signal(
@@ -59,6 +67,17 @@ export default class AccentorExtension extends Extension {
                 }
             },
         });
+
+        if (this._settings) {
+            this._settingsHandlers.push(
+                this._settings.connect('changed::animations', () => {
+                    this._popup?.setAnimationsEnabled(this._settings.get_boolean('animations'));
+                }),
+                this._settings.connect('changed::theme', () => {
+                    this._popup?.setThemeMode(this._settings.get_string('theme'));
+                })
+            );
+        }
 
         const serviceImpl = {
             get InterfaceVersion() {
@@ -91,7 +110,22 @@ export default class AccentorExtension extends Extension {
         );
     }
 
+    _tryGetSettings() {
+        try {
+            return this.getSettings();
+        } catch {
+            return null;
+        }
+    }
+
     disable() {
+        if (this._settings) {
+            for (const handlerId of this._settingsHandlers)
+                this._settings.disconnect(handlerId);
+            this._settingsHandlers = [];
+            this._settings = null;
+        }
+
         if (this._busOwnerId !== 0) {
             Gio.bus_unown_name(this._busOwnerId);
             this._busOwnerId = 0;

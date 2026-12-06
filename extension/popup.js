@@ -19,9 +19,10 @@ export class AccentPopup {
      * @param {(index: number) => void} options.onVariantClicked
      * @param {boolean} [options.animationsEnabled]
      */
-    constructor({onVariantClicked, animationsEnabled = true}) {
+    constructor({onVariantClicked, animationsEnabled = true, themeMode = 'auto'}) {
         this._onVariantClicked = onVariantClicked;
         this._animationsEnabled = animationsEnabled;
+        this._themeMode = themeMode;
         this._items = [];
         this._selectedIndex = 0;
         this._visible = false;
@@ -51,13 +52,29 @@ export class AccentPopup {
         this._animationsEnabled = Boolean(enabled);
     }
 
+    /**
+     * Set theme preference: 'auto' (follow system), 'light', or 'dark'.
+     *
+     * @param {string} mode
+     */
+    setThemeMode(mode) {
+        this._themeMode = mode === 'light' || mode === 'dark' ? mode : 'auto';
+        this._syncThemeClass();
+    }
+
     _shouldAnimate() {
         return this._animationsEnabled && St.Settings.get().enable_animations;
     }
 
     _syncThemeClass() {
-        const scheme = this._interfaceSettings.get_string('color-scheme');
-        const isDark = scheme === 'prefer-dark';
+        let isDark;
+        if (this._themeMode === 'dark')
+            isDark = true;
+        else if (this._themeMode === 'light')
+            isDark = false;
+        else
+            isDark = this._interfaceSettings.get_string('color-scheme') === 'prefer-dark';
+
         this._container.remove_style_class_name(isDark ? 'accentor-light' : 'accentor-dark');
         this._container.add_style_class_name(isDark ? 'accentor-dark' : 'accentor-light');
     }

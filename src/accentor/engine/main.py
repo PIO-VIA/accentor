@@ -12,11 +12,10 @@ import gi
 
 from accentor import __version__
 from accentor.constants import APP_NAME, DBUS_BUS_NAME, DEFAULT_HOLD_MS, DEFAULT_LANGUAGE
-from accentor.core import HoldConfig
 from accentor.engine.dbus_bridge import ExtensionBusWatcher
 from accentor.engine.ibus_engine import AccentorEngine
 from accentor.engine.logging_utils import PrivacySafeLogger, configure_file_logger
-from accentor.languages import default_languages_dir, load_language_pack
+from accentor.engine.settings import GSettingsMonitor
 from accentor.ranking import StaticRanker
 
 gi.require_version("IBus", "1.0")
@@ -30,14 +29,23 @@ class _EngineApplication:
         self._mainloop: Any = GLib.MainLoop()
         self._logger = PrivacySafeLogger(configure_file_logger())
 
-        provider = load_language_pack(default_languages_dir() / f"{language}.toml")
-        config = HoldConfig(hold_ms=hold_ms, language=provider.code)
+        self._settings_monitor = GSettingsMonitor(
+            on_change=lambda prov, cfg: AccentorEngine.reconfigure_all(
+                language_provider=prov,
+                config=cfg,
+            ),
+            logger=self._logger,
+            fallback_language=language,
+            fallback_hold_ms=hold_ms,
+        )
+        provider, config = self._settings_monitor.load_initial()
         AccentorEngine.configure_factory_defaults(
             language_provider=provider,
             ranker=StaticRanker(),
             config=config,
             logger=self._logger,
         )
+        self._settings_monitor.start()
 
         self._bus: Any = IBus.Bus.new()
         self._bus.connect("disconnected", self._on_disconnected)
@@ -83,6 +91,7 @@ class _EngineApplication:
 
     def _on_disconnected(self, _bus: Any) -> None:
         self._logger.log_lifecycle("bus_disconnected", state="idle")
+        self._settings_monitor.stop()
         self._watcher.stop()
         self._mainloop.quit()
 
@@ -91,6 +100,7 @@ class _EngineApplication:
         try:
             self._mainloop.run()
         finally:
+            self._settings_monitor.stop()
             self._watcher.stop()
 
     def quit(self) -> None:

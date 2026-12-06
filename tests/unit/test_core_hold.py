@@ -341,3 +341,21 @@ def test_config_and_cursor_rect_validation() -> None:
 
     rect = CursorRect(x=100, y=200, w=2, h=18)
     assert (rect.x, rect.y, rect.w, rect.h) == (100, 200, 2, 18)
+
+
+def test_core_live_reconfigure_switches_language_and_aborts_popup(french_core: HoldCore) -> None:
+    """reconfigure() cleanly aborts any active popup and swaps language pack + config live."""
+    es_pack = load_language_pack(default_languages_dir() / "es.toml")
+    french_core.press("e")
+    french_core.timeout()
+
+    cleanup = french_core.reconfigure(
+        language_provider=es_pack,
+        config=HoldConfig(hold_ms=450, language="es"),
+    )
+    assert cleanup == (Hide(), Preedit(""))
+    _assert_state(french_core, State.IDLE)
+    assert french_core.config == HoldConfig(hold_ms=450, language="es")
+
+    assert french_core.press("n") == (True, (Preedit("n"),))
+    assert french_core.timeout() == (Show(("ñ",), 0),)

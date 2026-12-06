@@ -5,6 +5,7 @@
   "shell-version": [
     "50"
   ],
+  "settings-schema": "io.github.pio_via.Accentor",
   "url": "https://github.com/PIO-VIA/accentor",
   "version": 1
 }

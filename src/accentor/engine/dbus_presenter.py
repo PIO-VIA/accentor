@@ -90,8 +90,11 @@ class DBusPresenter:
 
 
 def default_dbus_xml_path() -> Path:
-    """Return the path to the shared D-Bus introspection XML file."""
-    return Path(__file__).resolve().parents[3] / "data" / "dbus" / f"{DBUS_INTERFACE}.xml"
+    """Return the path to the shared D-Bus introspection XML (source tree or ``/usr/share``)."""
+    repo_path = Path(__file__).resolve().parents[3] / "data" / "dbus" / f"{DBUS_INTERFACE}.xml"
+    if repo_path.is_file():
+        return repo_path
+    return Path("/usr/share/accentor/dbus") / f"{DBUS_INTERFACE}.xml"
 
 
 def load_dbus_interface_xml(path: Path | None = None) -> str:

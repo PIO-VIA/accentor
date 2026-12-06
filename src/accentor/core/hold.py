@@ -224,6 +224,23 @@ class HoldCore:
             return (Hide(), Preedit(""))
         return (Preedit(""),)
 
+    def reconfigure(
+        self,
+        *,
+        language_provider: LanguageProvider | None = None,
+        config: HoldConfig | None = None,
+    ) -> Actions:
+        """Apply updated language pack and/or config live without restarting the engine.
+
+        Any in-progress hold or popup is aborted cleanly before swapping state.
+        """
+        cleanup = self.abort()
+        if language_provider is not None:
+            self._provider = language_provider
+        if config is not None:
+            self._config = config
+        return cleanup
+
 
 __all__ = [
     "HoldCore",

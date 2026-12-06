@@ -9,9 +9,9 @@ from collections.abc import Callable
 from typing import Protocol
 
 from accentor.core.actions import Actions, Commit, Hide, Preedit, Select, Show
-from accentor.core.config import CursorRect
+from accentor.core.config import CursorRect, HoldConfig
 from accentor.core.hold import HoldCore, State
-from accentor.core.protocols import PopupPresenter
+from accentor.core.protocols import LanguageProvider, PopupPresenter
 from accentor.engine.keymap import translate_key_event
 from accentor.engine.logging_utils import PrivacySafeLogger
 
@@ -187,6 +187,25 @@ class EngineController:
     def on_disable(self) -> None:
         """Reset state cleanly when the user switches away from this input source."""
         self._abort_with_cleanup("disable")
+
+    def reconfigure(
+        self,
+        *,
+        language_provider: LanguageProvider | None = None,
+        config: HoldConfig | None = None,
+    ) -> None:
+        """Apply updated language pack and/or hold threshold live without restarting."""
+        try:
+            self._cancel_timer()
+            self._active_keycode = None
+            cleanup = self._core.reconfigure(
+                language_provider=language_provider,
+                config=config,
+            )
+            self._apply_actions(cleanup)
+            self._logger.log_lifecycle("reconfigured", state=self._core.state.value)
+        except Exception as exc:
+            self._fail_open("reconfigure", exc)
 
     def _sync_active_keycode(self, keycode: int, actions: Actions) -> None:
         if self._core.state is State.IDLE:

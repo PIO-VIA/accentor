@@ -18,7 +18,7 @@ from accentor.core import HoldConfig, HoldCore, LanguageProvider, PopupPresenter
 from accentor.engine.controller import EngineController
 from accentor.engine.logging_utils import PrivacySafeLogger, configure_file_logger
 from accentor.engine.native_presenter import NativePresenter
-from accentor.languages import default_languages_dir, load_language_pack
+from accentor.languages import resolve_language_pack
 from accentor.ranking import StaticRanker
 
 gi.require_version("IBus", "1.0")
@@ -106,7 +106,7 @@ class IBusLookupSink:
 
 
 def _load_default_provider(language: str = DEFAULT_LANGUAGE) -> LanguageProvider:
-    return load_language_pack(default_languages_dir() / f"{language}.toml")
+    return resolve_language_pack(language)
 
 
 class AccentorEngine(IBus.Engine):
@@ -144,6 +144,22 @@ class AccentorEngine(IBus.Engine):
         for instance in list(cls._instances):
             target = presenter if presenter is not None else instance._native_presenter
             instance._controller.set_presenter(target)
+
+    @classmethod
+    def reconfigure_all(
+        cls,
+        *,
+        language_provider: LanguageProvider,
+        config: HoldConfig,
+    ) -> None:
+        """Update shared defaults and reconfigure all live engine instances in place."""
+        cls._shared_provider = language_provider
+        cls._shared_config = config
+        for instance in list(cls._instances):
+            instance._controller.reconfigure(
+                language_provider=language_provider,
+                config=config,
+            )
 
     @classmethod
     def dispatch_variant_clicked(cls, index: int) -> None:
