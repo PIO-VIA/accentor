@@ -3,13 +3,14 @@
 
 from __future__ import annotations
 
+import os
 import re
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from accentor.constants import MAX_VARIANTS_PER_KEY
+from accentor.constants import APP_NAME, MAX_VARIANTS_PER_KEY
 
 # BCP-47 style language tag (e.g. "fr", "en-US", "pt-BR", "sr-Cyrl").
 _LANG_CODE_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
@@ -204,15 +205,76 @@ def load_language_pack(path: Path) -> TomlLanguagePack:
 
 
 def default_languages_dir() -> Path:
-    """Return the repository/bundled ``data/languages`` directory when running from source."""
-    # src/accentor/languages/loader.py -> repo root is 3 parents up from accentor.
-    return Path(__file__).resolve().parents[3] / "data" / "languages"
+    """Return the bundled ``languages`` directory (source tree or installed ``/usr/share``)."""
+    repo_dir = Path(__file__).resolve().parents[3] / "data" / "languages"
+    if repo_dir.is_dir():
+        return repo_dir
+    return Path("/usr/share") / APP_NAME / "languages"
+
+
+def user_languages_dir() -> Path:
+    """Return the user-overridable language packs directory (``~/.config/accentor/languages``)."""
+    config_home = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(config_home) if config_home else Path.home() / ".config"
+    return base / APP_NAME / "languages"
+
+
+def discover_language_packs(search_dirs: Sequence[Path] | None = None) -> dict[str, Path]:
+    """Discover language pack TOML files in priority order (later directories override earlier).
+
+    Default order: bundled packs first, then user packs in ``~/.config/accentor/languages/``.
+    """
+    dirs = (
+        tuple(search_dirs)
+        if search_dirs is not None
+        else (default_languages_dir(), user_languages_dir())
+    )
+    packs: dict[str, Path] = {}
+    for directory in dirs:
+        if not directory.is_dir():
+            continue
+        for toml_path in sorted(directory.glob("*.toml")):
+            packs[toml_path.stem] = toml_path
+    return packs
+
+
+def resolve_language_pack(
+    code: str,
+    *,
+    search_dirs: Sequence[Path] | None = None,
+) -> TomlLanguagePack:
+    """Load and validate the language pack matching ``code`` across discovered directories."""
+    discovered = discover_language_packs(search_dirs)
+    path = discovered.get(code)
+    if path is None:
+        available = ", ".join(sorted(discovered)) or "none"
+        msg = f"Unknown language pack {code!r} (available: {available})"
+        raise LanguagePackError(msg)
+    return load_language_pack(path)
+
+
+def list_available_languages(
+    search_dirs: Sequence[Path] | None = None,
+) -> list[tuple[str, str]]:
+    """Return sorted ``(code, name)`` pairs for all valid discovered language packs."""
+    results: list[tuple[str, str]] = []
+    for code, path in sorted(discover_language_packs(search_dirs).items()):
+        try:
+            pack = load_language_pack(path)
+        except LanguagePackError:
+            continue
+        results.append((pack.code or code, pack.name))
+    return results
 
 
 __all__ = [
     "LanguagePackError",
     "TomlLanguagePack",
     "default_languages_dir",
+    "discover_language_packs",
+    "list_available_languages",
     "load_language_pack",
     "load_language_pack_from_str",
+    "resolve_language_pack",
+    "user_languages_dir",
 ]
