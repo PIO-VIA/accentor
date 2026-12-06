@@ -30,37 +30,70 @@ sudo apt install ibus python3-gi gir1.2-ibus-1.0 gjs libglib2.0-bin
 
 ## Installation
 
-### From Release Packages (`.deb` + Extension `.zip`)
+### Option 1 — Ubuntu / Debian (Recommended, All-in-One `.deb`)
 
-Build release packages locally with `make dist` (outputs to `dist/`):
+Download `accentor_<version>_all.deb` from the [GitHub Releases](https://github.com/PIO-VIA/accentor/releases) page (or build it locally with `make dist`), then run:
 
 ```bash
-# 1. Install the IBus engine (.deb)
-sudo apt install ./dist/accentor_0.1.0_all.deb
-ibus write-cache && ibus restart
-
-# 2. Install and enable the GNOME Shell 50 extension
-gnome-extensions install --force dist/accentor@pio-via.github.io-0.1.0.shell-extension.zip
-gnome-extensions enable accentor@pio-via.github.io
-
-# 3. Add Accentor to GNOME input sources (appending without overwriting!)
-# Or add "Accentor" via GNOME Settings → Keyboard → Input Sources
+sudo apt install ./accentor_0.1.0_all.deb
+accentor-setup enable
 ```
 
-### From Source (Reversible Dev Install)
+The `.deb` package installs the IBus engine, language packs, GSettings schema, the `accentor-setup` command, **and** the GNOME Shell 50 extension in one step.
+
+> **Important on GNOME Wayland**: after the first install, **log out and log back in once** so GNOME Shell loads the new extension, then run `gnome-extensions enable accentor@pio-via.github.io`. (Even before logging out, Accentor already works immediately with IBus's native fallback popup!)
+
+Switch to **Accentor** (`é`) with `Super+Space`, and open preferences anytime with:
+
+```bash
+gnome-extensions prefs accentor@pio-via.github.io
+```
+
+Check your installation status at any time:
+
+```bash
+accentor-setup status
+```
+
+To uninstall cleanly:
+
+```bash
+accentor-setup disable
+sudo apt remove accentor
+```
+
+### Option 2 — Any Linux / GNOME Distribution (Fedora, Arch, openSUSE, Ubuntu…)
+
+Download and extract `accentor-<version>-linux.tar.gz` from GitHub Releases (no `git`, `pip`, or `venv` required):
+
+```bash
+tar -xzf accentor-0.1.0-linux.tar.gz
+cd accentor-0.1.0
+./install.sh
+```
+
+`install.sh` checks your system prerequisites (showing the exact `apt` / `dnf` / `pacman` command if anything is missing), installs a standalone copy into `~/.local/`, compiles GSettings, registers the IBus component, and safely enables Accentor.
+
+To revert completely:
+
+```bash
+./uninstall.sh
+```
+
+### Option 3 — GNOME Shell Extension Standalone (extensions.gnome.org)
+
+If you installed only the engine or want to install the extension bundle manually:
+
+```bash
+gnome-extensions install --force accentor@pio-via.github.io-0.1.0.shell-extension.zip
+```
+
+### Option 4 — From Source (Developers)
 
 ```bash
 make venv
 make check
 make install
-gnome-extensions enable accentor@pio-via.github.io
-ibus restart
-```
-
-Open preferences anytime with:
-
-```bash
-gnome-extensions prefs accentor@pio-via.github.io
 ```
 
 Available targets (`make help`):
@@ -70,8 +103,8 @@ Available targets (`make help`):
 - `make test` / `make test-js` — run Python `pytest` and Node.js extension geometry tests
 - `make cov` — run `pytest` with branch coverage report
 - `make check` — run all Python and JS checks
-- `make dist` — build `.deb` engine package and `extensions.gnome.org` `.zip` bundle in `dist/`
-- `make install` / `make install-extension` / `make uninstall` — install or cleanly revert engine & extension
+- `make dist` — build `.deb`, `extensions.gnome.org` `.zip`, universal `.tar.gz`, and `SHA256SUMS.txt` into `dist/`
+- `make install` / `make install-extension` / `make uninstall` — install or cleanly revert dev build
 
 ## Custom Language Packs
 
