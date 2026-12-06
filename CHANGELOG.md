@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-06
+
+### Added
+
+- `<setup>` hook (`ibus-setup-accentor`) in IBus component XML, `.deb` package, `install.sh`, and `make install` so users can open Accentor preferences directly from GNOME Settings → Keyboard → Input Sources (`⋮` → Preferences) without using the terminal.
+
 ## [0.1.0] - 2026-12-06
 
 ### Changed

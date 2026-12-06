@@ -1,6 +1,6 @@
 {
   "name": "accentor-extension-tooling",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Development tooling (ESLint and unit tests) for the Accentor GNOME Shell extension.",
