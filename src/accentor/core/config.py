@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from accent_hold.constants import DEFAULT_HOLD_MS, DEFAULT_LANGUAGE, MAX_HOLD_MS, MIN_HOLD_MS
+from accentor.constants import DEFAULT_HOLD_MS, DEFAULT_LANGUAGE, MAX_HOLD_MS, MIN_HOLD_MS
 
 
 @dataclass(frozen=True, slots=True)

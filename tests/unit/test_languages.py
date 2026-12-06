@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from accent_hold.languages import (
+from accentor.languages import (
     LanguagePackError,
     default_languages_dir,
     load_language_pack,

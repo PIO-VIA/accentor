@@ -1,6 +1,6 @@
-# Contributing to `accent-hold`
+# Contributing to Accentor
 
-Thank you for your interest in contributing to `accent-hold`! This guide explains how to set up your development environment, follow project conventions, and extend the project cleanly.
+Thank you for your interest in contributing to `accentor`! This guide explains how to set up your development environment, follow project conventions, and extend the project cleanly.
 
 ## Code of Conduct
 
@@ -8,7 +8,7 @@ All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md
 
 ## Security & Privacy Rule (Non-Negotiable)
 
-Because `accent-hold` handles live keyboard input:
+Because `accentor` handles live keyboard input:
 
 - **Never log, print, persist, or transmit typed characters** — including in debug messages, exception tracebacks, or telemetry.
 - Only anonymous timing metrics (event processing durations) and non-sensitive structural diagnostics (state names, error types) may be logged.
@@ -27,7 +27,7 @@ Because `accent-hold` handles live keyboard input:
 
 ```bash
 git clone <repository-url>
-cd accent-hold
+cd accentor
 make venv
 .venv/bin/pre-commit install
 make check
@@ -39,7 +39,7 @@ make check
 - **SPDX header**: every source file begins with `# SPDX-License-Identifier: GPL-3.0-or-later` (or `// SPDX-License-Identifier: GPL-3.0-or-later` for JS).
 - **Formatting & linting**: `ruff` (`make lint`, `make format`). Do not suppress lint rules without a short comment justifying why.
 - **Type checking**: `mypy --strict` (`make typecheck`).
-- **Runtime dependencies**: keep the core (`src/accent_hold/core/`, `languages/`, `ranking/`) strictly Python stdlib-only.
+- **Runtime dependencies**: keep the core (`src/accentor/core/`, `languages/`, `ranking/`) strictly Python stdlib-only.
 - **Tests**:
   - Core coverage must stay **≥ 95%**.
   - State machine invariants are verified with property-based tests (`hypothesis`).
@@ -48,11 +48,11 @@ make check
 
 ## Extension Points (Open/Closed Principle)
 
-`accent-hold` is designed so you can extend it **without modifying the core state machine**:
+`accentor` is designed so you can extend it **without modifying the core state machine**:
 
 ### 1. Adding a Language Pack
 
-Language packs are pure TOML files in `data/languages/` (or user overrides in `~/.config/accent-hold/languages/` from Phase 5 onward):
+Language packs are pure TOML files in `data/languages/` (or user overrides in `~/.config/accentor/languages/` from Phase 5 onward):
 
 ```toml
 [meta]
@@ -80,11 +80,11 @@ Validation rules enforced by the loader:
 
 ### 2. Adding a `Ranker`
 
-Implement the `Ranker` protocol (`rank(base, variants, ctx) -> list[str]`) in a new module under `src/accent_hold/ranking/`. Inject it into `HoldCore` via its constructor without touching `HoldCore`.
+Implement the `Ranker` protocol (`rank(base, variants, ctx) -> list[str]`) in a new module under `src/accentor/ranking/`. Inject it into `HoldCore` via its constructor without touching `HoldCore`.
 
 ### 3. Adding a `PopupPresenter`
 
-Implement the `PopupPresenter` protocol (`show`, `select`, `hide`) under `src/accent_hold/engine/` (or a new desktop adapter package).
+Implement the `PopupPresenter` protocol (`show`, `select`, `hide`) under `src/accentor/engine/` (or a new desktop adapter package).
 
 ## Pull Request Process
 

@@ -6,10 +6,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from enum import Enum
 
-from accent_hold.constants import KEY_ESCAPE, KEY_LEFT, KEY_RETURN, KEY_RIGHT
-from accent_hold.core.actions import Actions, Commit, Hide, KeyResult, Preedit, Select, Show
-from accent_hold.core.config import HoldConfig, RankContext
-from accent_hold.core.protocols import LanguageProvider, Ranker
+from accentor.constants import KEY_ESCAPE, KEY_LEFT, KEY_RETURN, KEY_RIGHT
+from accentor.core.actions import Actions, Commit, Hide, KeyResult, Preedit, Select, Show
+from accentor.core.config import HoldConfig, RankContext
+from accentor.core.protocols import LanguageProvider, Ranker
 
 
 class State(Enum):

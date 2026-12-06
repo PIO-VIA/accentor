@@ -7,16 +7,16 @@ import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
-from accent_hold.core import CursorRect, HoldCore, State
-from accent_hold.engine import EngineController, NativePresenter, PrivacySafeLogger
-from accent_hold.engine.keymap import (
+from accentor.core import CursorRect, HoldCore, State
+from accentor.engine import EngineController, NativePresenter, PrivacySafeLogger
+from accentor.engine.keymap import (
     KEYVAL_RIGHT,
     MOD_CONTROL,
     MOD_RELEASE,
     MOD_SHIFT,
 )
-from accent_hold.languages import default_languages_dir, load_language_pack
-from accent_hold.ranking import StaticRanker
+from accentor.languages import default_languages_dir, load_language_pack
+from accentor.ranking import StaticRanker
 
 
 @dataclass

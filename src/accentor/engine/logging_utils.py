@@ -12,7 +12,7 @@ import logging
 import os
 from pathlib import Path
 
-from accent_hold.constants import APP_NAME
+from accentor.constants import APP_NAME
 
 
 def default_log_path() -> Path:
@@ -28,7 +28,7 @@ def configure_file_logger(path: Path | None = None) -> logging.Logger:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.parent.chmod(0o700)
 
-    logger = logging.getLogger("accent_hold.engine")
+    logger = logging.getLogger("accentor.engine")
     logger.setLevel(logging.INFO)
     logger.propagate = False
 
@@ -50,7 +50,7 @@ class PrivacySafeLogger:
     __slots__ = ("_logger",)
 
     def __init__(self, logger: logging.Logger | None = None) -> None:
-        self._logger = logger if logger is not None else logging.getLogger("accent_hold.engine")
+        self._logger = logger if logger is not None else logging.getLogger("accentor.engine")
 
     def log_key_timing(self, duration_us: float, *, handled: bool, state: str) -> None:
         """Record anonymous key-event processing duration in microseconds."""

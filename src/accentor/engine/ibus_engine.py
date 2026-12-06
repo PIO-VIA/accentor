@@ -13,13 +13,13 @@ from weakref import WeakSet
 
 import gi
 
-from accent_hold.constants import DEFAULT_HOLD_MS, DEFAULT_LANGUAGE, MAX_VARIANTS_PER_KEY
-from accent_hold.core import HoldConfig, HoldCore, LanguageProvider, PopupPresenter, Ranker
-from accent_hold.engine.controller import EngineController
-from accent_hold.engine.logging_utils import PrivacySafeLogger, configure_file_logger
-from accent_hold.engine.native_presenter import NativePresenter
-from accent_hold.languages import default_languages_dir, load_language_pack
-from accent_hold.ranking import StaticRanker
+from accentor.constants import DEFAULT_HOLD_MS, DEFAULT_LANGUAGE, MAX_VARIANTS_PER_KEY
+from accentor.core import HoldConfig, HoldCore, LanguageProvider, PopupPresenter, Ranker
+from accentor.engine.controller import EngineController
+from accentor.engine.logging_utils import PrivacySafeLogger, configure_file_logger
+from accentor.engine.native_presenter import NativePresenter
+from accentor.languages import default_languages_dir, load_language_pack
+from accentor.ranking import StaticRanker
 
 gi.require_version("IBus", "1.0")
 from gi.repository import GLib, IBus  # noqa: E402 - gi.require_version must precede import
@@ -109,10 +109,10 @@ def _load_default_provider(language: str = DEFAULT_LANGUAGE) -> LanguageProvider
     return load_language_pack(default_languages_dir() / f"{language}.toml")
 
 
-class AccentHoldEngine(IBus.Engine):
+class AccentorEngine(IBus.Engine):
     """Concrete ``IBus.Engine`` subclass instantiated by ``IBus.Factory``."""
 
-    __gtype_name__ = "AccentHoldEngine"
+    __gtype_name__ = "AccentorEngine"
 
     # Shared dependencies configured by main.py before the factory spawns engines.
     _shared_provider: LanguageProvider | None = None
@@ -120,7 +120,7 @@ class AccentHoldEngine(IBus.Engine):
     _shared_config: HoldConfig | None = None
     _shared_logger: PrivacySafeLogger | None = None
     _external_presenter: PopupPresenter | None = None
-    _instances: ClassVar[WeakSet[AccentHoldEngine]] = WeakSet()
+    _instances: ClassVar[WeakSet[AccentorEngine]] = WeakSet()
 
     @classmethod
     def configure_factory_defaults(
@@ -208,7 +208,7 @@ class AccentHoldEngine(IBus.Engine):
         self._controller.on_reset()
 
     def do_disable(self) -> None:
-        """Clean up state when the user switches away from accent-hold."""
+        """Clean up state when the user switches away from Accentor."""
         self._controller.on_disable()
 
     def do_destroy(self) -> None:
@@ -219,7 +219,7 @@ class AccentHoldEngine(IBus.Engine):
 
 
 __all__ = [
-    "AccentHoldEngine",
+    "AccentorEngine",
     "GLibTimerScheduler",
     "IBusLookupSink",
     "IBusTextSink",

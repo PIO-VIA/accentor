@@ -7,21 +7,21 @@ package remains safe in headless environments without ``python3-gi``.
 
 from __future__ import annotations
 
-from accent_hold.engine.controller import EngineController, TextSink, TimerScheduler
-from accent_hold.engine.dbus_presenter import (
+from accentor.engine.controller import EngineController, TextSink, TimerScheduler
+from accentor.engine.dbus_presenter import (
     NO_CURSOR_RECT,
     DBusPresenter,
     DBusTransport,
     default_dbus_xml_path,
     load_dbus_interface_xml,
 )
-from accent_hold.engine.keymap import KeyEvent, translate_key_event
-from accent_hold.engine.logging_utils import (
+from accentor.engine.keymap import KeyEvent, translate_key_event
+from accentor.engine.logging_utils import (
     PrivacySafeLogger,
     configure_file_logger,
     default_log_path,
 )
-from accent_hold.engine.native_presenter import LookupSink, NativePresenter
+from accentor.engine.native_presenter import LookupSink, NativePresenter
 
 __all__ = [
     "NO_CURSOR_RECT",

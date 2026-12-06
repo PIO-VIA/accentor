@@ -7,8 +7,8 @@
   <version>@VERSION@</version>
   <author>PIO</author>
   <license>GPL-3.0-or-later</license>
-  <homepage>https://github.com/PIO-VIA/accent-hold</homepage>
-  <textdomain>accent-hold</textdomain>
+  <homepage>https://github.com/PIO-VIA/accentor</homepage>
+  <textdomain>accentor</textdomain>
   <engines>
     <engine>
       <name>@APP_NAME@</name>
@@ -16,7 +16,7 @@
       <license>GPL-3.0-or-later</license>
       <author>PIO</author>
       <layout>default</layout>
-      <longname>Accent Hold</longname>
+      <longname>Accentor</longname>
       <description>Hold keys to pick accented variants</description>
       <icon>input-keyboard</icon>
       <symbol>é</symbol>

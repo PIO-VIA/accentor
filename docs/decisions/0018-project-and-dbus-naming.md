@@ -1,6 +1,6 @@
 # ADR 0018: Project Name, D-Bus Identifiers, and Confirmed Budgets
 
-- **Status**: Accepted
+- **Status**: Superseded by [ADR 0023](0023-rename-to-accentor.md) for naming (budgets remain Accepted)
 - **Date**: 2026-12-06
 
 ## Context

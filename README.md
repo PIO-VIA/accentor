@@ -1,10 +1,10 @@
-# accent-hold
+# Accentor
 
 Hold-key accented character input method for **Linux / GNOME / Wayland**.
 
 Hold a key such as `e` to bring up a popup of accented variants (`é è ê ë`) anchored near the text cursor, then pick one with a number key (`1`–`9`), arrow keys + `Enter`, or a mouse click — bringing macOS-style accent entry to QWERTY keyboards on Linux.
 
-> **Status**: Phase 0 (repository foundation and architecture). The core engine and GNOME Shell extension are under active development.
+> **Status**: Phase 4 complete (core, IBus engine with native fallback, live performance verification, D-Bus bridge, and GNOME Shell 50 extension). Configuration UI (`prefs.js`) coming in Phase 5.
 
 ## Features (Planned for `0.1.0`)
 
@@ -45,10 +45,10 @@ Available targets (`make help`):
 
 ## Emergency Recovery Procedure
 
-An input method engine sits directly in the keyboard path. Although `accent-hold` is designed to **fail open** (catching internal errors, resetting state, and passing keys through to the application), keep these recovery commands handy if something ever goes wrong:
+An input method engine sits directly in the keyboard path. Although `accentor` is designed to **fail open** (catching internal errors, resetting state, and passing keys through to the application), keep these recovery commands handy if something ever goes wrong:
 
 1. **Switch back immediately** to your standard keyboard layout with `Super+Space` (or via the GNOME top bar input indicator).
-2. **Remove `accent-hold` from GNOME input sources** from a terminal (or TTY via `Ctrl+Alt+F3`):
+2. **Remove `accentor` from GNOME input sources** from a terminal (or TTY via `Ctrl+Alt+F3`):
 
 ```bash
 # Inspect your current input sources
@@ -64,7 +64,7 @@ ibus restart
 3. **Disable the GNOME Shell extension** (once installed in Phase 4):
 
 ```bash
-gnome-extensions disable <extension-uuid>
+gnome-extensions disable accentor@pio-via.github.io
 ```
 
 4. **Full revert**: run `make uninstall` (implemented in Phase 2) to restore your saved `input-sources` backup and remove installed files.
@@ -86,4 +86,4 @@ gnome-extensions disable <extension-uuid>
 
 ## License
 
-`accent-hold` is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). See [LICENSE](LICENSE) for the full text.
+`accentor` is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). See [LICENSE](LICENSE) for the full text.

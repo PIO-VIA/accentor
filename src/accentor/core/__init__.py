@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from accent_hold.core.actions import (
+from accentor.core.actions import (
     Action,
     Actions,
     Commit,
@@ -13,9 +13,9 @@ from accent_hold.core.actions import (
     Select,
     Show,
 )
-from accent_hold.core.config import CursorRect, HoldConfig, RankContext
-from accent_hold.core.hold import HoldCore, State
-from accent_hold.core.protocols import LanguageProvider, PopupPresenter, Ranker
+from accentor.core.config import CursorRect, HoldConfig, RankContext
+from accentor.core.hold import HoldCore, State
+from accentor.core.protocols import LanguageProvider, PopupPresenter, Ranker
 
 __all__ = [
     "Action",

@@ -1,6 +1,6 @@
-# accent-hold — Document de référence du projet
+# Accentor — Document de référence du projet
 
-> **Nom de travail** : `accent-hold`
+> **Nom définitif** : **Accentor** (initialement développé sous le nom de travail `accent-hold`, voir [ADR 0023](decisions/0023-rename-to-accentor.md))
 > **Auteur** : PIO
 > **Version du document** : 0.1 — 5 décembre 2026
 > **Statut du projet** : conception terminée, noyau écrit, adaptateur IBus en premier jet (non testé), extension GNOME non commencée

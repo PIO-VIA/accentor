@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Protocol
 
-from accent_hold.core.config import CursorRect
+from accentor.core.config import CursorRect
 
 
 class LookupSink(Protocol):

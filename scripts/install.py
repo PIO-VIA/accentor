@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reversible installer for the accent-hold IBus engine.
+"""Reversible installer for the accentor IBus engine.
 
 Installs user-space launcher & editable .pth link under ~/.local/, renders the IBus
 component XML, optionally installs it into /usr/share/ibus/component/ (required by
-ibus-daemon on Ubuntu 26.04), backs up GNOME input-sources, and appends ('ibus', 'accent-hold')
+ibus-daemon on Ubuntu 26.04), backs up GNOME input-sources, and appends ('ibus', 'accentor')
 without overwriting existing sources.
 """
 
@@ -19,8 +19,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from accent_hold import __version__
-from accent_hold.constants import APP_NAME, DBUS_BUS_NAME, DBUS_INTERFACE, EXTENSION_UUID
+from accentor import __version__
+from accentor.constants import APP_NAME, DBUS_BUS_NAME, DBUS_INTERFACE, EXTENSION_UUID
 
 SYSTEM_IBUS_COMPONENT_DIR = Path("/usr/share/ibus/component")
 GSETTINGS_SCHEMA = "org.gnome.desktop.input-sources"
@@ -48,7 +48,7 @@ def backup_path() -> Path:
 
 
 def render_component_xml(template: str, *, exec_path: Path) -> str:
-    """Substitute placeholders in ``data/ibus/accent-hold.xml.in``."""
+    """Substitute placeholders in ``data/ibus/accentor.xml.in``."""
     return (
         template.replace("@DBUS_BUS_NAME@", DBUS_BUS_NAME)
         .replace("@APP_NAME@", APP_NAME)
@@ -58,7 +58,7 @@ def render_component_xml(template: str, *, exec_path: Path) -> str:
 
 
 def append_input_source(raw_gsettings: str) -> str:
-    """Append ``('ibus', 'accent-hold')`` to a GSettings sources string without overwriting."""
+    """Append ``('ibus', 'accentor')`` to a GSettings sources string without overwriting."""
     parsed = ast.literal_eval(raw_gsettings.strip())
     if not isinstance(parsed, list):
         msg = f"Unexpected gsettings sources format: {raw_gsettings!r}"
@@ -131,9 +131,9 @@ def install_extension(root: Path, dest_dir: Path, *, dry_run: bool) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Install accent-hold IBus engine and/or GNOME Shell extension cleanly and reversibly."""
+    """Install accentor IBus engine and/or GNOME Shell extension cleanly and reversibly."""
     parser = argparse.ArgumentParser(
-        description="Install the accent-hold IBus engine and GNOME Shell extension."
+        description="Install the accentor IBus engine and GNOME Shell extension."
     )
     parser.add_argument(
         "--dry-run",
@@ -174,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     launcher_script = (
         "#!/bin/sh\n"
         "# SPDX-License-Identifier: GPL-3.0-or-later\n"
-        'exec /usr/bin/python3 -m accent_hold.engine.main "$@"\n'
+        'exec /usr/bin/python3 -m accentor.engine.main "$@"\n'
     )
 
     print(f"[1/4] Link src/ into system Python user site-packages: {pth_path}")
@@ -226,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
                     [gsettings_bin, "set", GSETTINGS_SCHEMA, GSETTINGS_KEY, updated], dry_run=False
                 )
 
-    print("Done. Switch input source with Super+Space to select 'Accent Hold'.")
+    print("Done. Switch input source with Super+Space to select 'Accentor'.")
     print("To revert everything cleanly, run: make uninstall")
     return 0
 

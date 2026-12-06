@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from accent_hold.constants import KEY_ESCAPE, KEY_LEFT, KEY_OTHER, KEY_RETURN, KEY_RIGHT
-from accent_hold.engine.keymap import (
+from accentor.constants import KEY_ESCAPE, KEY_LEFT, KEY_OTHER, KEY_RETURN, KEY_RIGHT
+from accentor.engine.keymap import (
     KEYVAL_ESCAPE,
     KEYVAL_KP_ENTER,
     KEYVAL_KP_LEFT,

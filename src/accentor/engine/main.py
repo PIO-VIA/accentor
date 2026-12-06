@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Entry point for the accent-hold IBus engine process."""
+"""Entry point for the Accentor IBus engine process."""
 
 from __future__ import annotations
 
@@ -10,14 +10,14 @@ from typing import Any
 
 import gi
 
-from accent_hold import __version__
-from accent_hold.constants import APP_NAME, DBUS_BUS_NAME, DEFAULT_HOLD_MS, DEFAULT_LANGUAGE
-from accent_hold.core import HoldConfig
-from accent_hold.engine.dbus_bridge import ExtensionBusWatcher
-from accent_hold.engine.ibus_engine import AccentHoldEngine
-from accent_hold.engine.logging_utils import PrivacySafeLogger, configure_file_logger
-from accent_hold.languages import default_languages_dir, load_language_pack
-from accent_hold.ranking import StaticRanker
+from accentor import __version__
+from accentor.constants import APP_NAME, DBUS_BUS_NAME, DEFAULT_HOLD_MS, DEFAULT_LANGUAGE
+from accentor.core import HoldConfig
+from accentor.engine.dbus_bridge import ExtensionBusWatcher
+from accentor.engine.ibus_engine import AccentorEngine
+from accentor.engine.logging_utils import PrivacySafeLogger, configure_file_logger
+from accentor.languages import default_languages_dir, load_language_pack
+from accentor.ranking import StaticRanker
 
 gi.require_version("IBus", "1.0")
 from gi.repository import GLib, IBus  # noqa: E402 - gi.require_version must precede import
@@ -32,7 +32,7 @@ class _EngineApplication:
 
         provider = load_language_pack(default_languages_dir() / f"{language}.toml")
         config = HoldConfig(hold_ms=hold_ms, language=provider.code)
-        AccentHoldEngine.configure_factory_defaults(
+        AccentorEngine.configure_factory_defaults(
             language_provider=provider,
             ranker=StaticRanker(),
             config=config,
@@ -43,7 +43,7 @@ class _EngineApplication:
         self._bus.connect("disconnected", self._on_disconnected)
 
         self._factory: Any = IBus.Factory.new(self._bus.get_connection())
-        self._factory.add_engine(APP_NAME, AccentHoldEngine.__gtype__)
+        self._factory.add_engine(APP_NAME, AccentorEngine.__gtype__)
 
         if exec_by_ibus:
             self._bus.request_name(DBUS_BUS_NAME, 0)
@@ -54,13 +54,13 @@ class _EngineApplication:
                 __version__,
                 "GPL-3.0-or-later",
                 "PIO",
-                "https://github.com/PIO-VIA/accent-hold",
+                "https://github.com/PIO-VIA/accentor",
                 "",
                 APP_NAME,
             )
             engine_desc = IBus.EngineDesc.new(
                 APP_NAME,
-                "Accent Hold",
+                "Accentor",
                 "Hold keys to pick accented variants",
                 provider.code,
                 "GPL-3.0-or-later",
@@ -72,9 +72,9 @@ class _EngineApplication:
             self._bus.register_component(component)
 
         self._watcher = ExtensionBusWatcher(
-            on_available=AccentHoldEngine.set_external_presenter,
-            on_unavailable=lambda: AccentHoldEngine.set_external_presenter(None),
-            on_variant_clicked=AccentHoldEngine.dispatch_variant_clicked,
+            on_available=AccentorEngine.set_external_presenter,
+            on_unavailable=lambda: AccentorEngine.set_external_presenter(None),
+            on_variant_clicked=AccentorEngine.dispatch_variant_clicked,
             logger=self._logger,
         )
         self._watcher.start()
@@ -101,7 +101,7 @@ class _EngineApplication:
 
 def main(argv: list[str] | None = None) -> int:
     """Parse CLI flags and start the IBus engine."""
-    parser = argparse.ArgumentParser(description="accent-hold IBus input method engine")
+    parser = argparse.ArgumentParser(description="Accentor IBus input method engine")
     parser.add_argument(
         "--ibus",
         action="store_true",

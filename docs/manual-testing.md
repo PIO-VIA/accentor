@@ -35,5 +35,5 @@ For each application above, verify every scenario below and mark its result (`PA
 
 - **Tester**: PIO on Ubuntu 26.04 LTS / GNOME Shell 50.1 (Wayland) / IBus `1.5.34-rc2`
 - **Application**: GTK text editor (real Wayland session)
-- **Result**: **PASS** — installed via `make install`, switched via `Super+Space`, short tap, hold popup (`IBus.LookupTable`), variant selection, and normal typing verified smoothly; `735` live key events logged with `0` `fail_open` errors and `0` typed characters in `~/.local/state/accent-hold/engine.log`.
+- **Result**: **PASS** — installed via `make install`, switched via `Super+Space`, short tap, hold popup (`IBus.LookupTable`), variant selection, and normal typing verified smoothly; `735` live key events logged with `0` `fail_open` errors and `0` typed characters in `~/.local/state/accentor/engine.log`.
 - **Remaining applications** (Firefox, Electron, Terminal, GNOME Shell search): scheduled for full cross-app sweep in Phase 4 / Phase 6.

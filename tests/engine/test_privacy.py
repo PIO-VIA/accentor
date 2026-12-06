@@ -9,17 +9,17 @@ from pathlib import Path
 
 from tests.engine.test_controller import FakeLookupSink, FakeScheduler, FakeTextSink
 
-from accent_hold.core import HoldCore
-from accent_hold.engine import (
+from accentor.core import HoldCore
+from accentor.engine import (
     EngineController,
     NativePresenter,
     PrivacySafeLogger,
     configure_file_logger,
     default_log_path,
 )
-from accent_hold.engine.keymap import MOD_CONTROL, MOD_RELEASE
-from accent_hold.languages import default_languages_dir, load_language_pack
-from accent_hold.ranking import StaticRanker
+from accentor.engine.keymap import MOD_CONTROL, MOD_RELEASE
+from accentor.languages import default_languages_dir, load_language_pack
+from accentor.ranking import StaticRanker
 
 
 class _MemoryLogHandler(logging.Handler):
@@ -102,7 +102,7 @@ def test_logs_never_contain_typed_characters_or_exception_messages() -> None:
 def test_file_logger_creates_private_permissions(tmp_path: Path) -> None:
     """File logger uses 0700 directory and 0600 log file permissions under user state dir."""
     log_file = tmp_path / "state_dir" / "engine.log"
-    logger = logging.getLogger("accent_hold.engine")
+    logger = logging.getLogger("accentor.engine")
     logger.handlers.clear()
 
     configured = configure_file_logger(log_file)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""accent-hold: hold-key accented character input method for Linux / GNOME / Wayland."""
+"""Accentor: hold-key accented character input method for Linux / GNOME / Wayland."""
 
 from __future__ import annotations
 

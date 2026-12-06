@@ -1,6 +1,6 @@
 # Architecture
 
-`accent-hold` separates **pure input state logic** from **desktop integration** so that the core remains deterministic, fast, thoroughly testable without a graphical session, and portable to other input frameworks or languages.
+`accentor` separates **pure input state logic** from **desktop integration** so that the core remains deterministic, fast, thoroughly testable without a graphical session, and portable to other input frameworks or languages.
 
 ## High-Level Component Diagram
 
@@ -22,7 +22,7 @@ flowchart TB
 
 ## Design Principles
 
-1. **Dependencies point inward**: `accent_hold.core`, `accent_hold.languages`, and `accent_hold.ranking` have **zero** runtime dependencies outside the Python standard library (no `gi`, no GNOME APIs, no wall clock).
+1. **Dependencies point inward**: `accentor.core`, `accentor.languages`, and `accentor.ranking` have **zero** runtime dependencies outside the Python standard library (no `gi`, no GNOME APIs, no wall clock).
 2. **Constructor dependency injection & protocols**: replaceable capabilities (`LanguageProvider`, `Ranker`, `PopupPresenter`) are defined as minimal `typing.Protocol` interfaces.
 3. **Data over code**: languages are declared in TOML data files (`data/languages/`) rather than Python modules.
 4. **Single source of truth for input**: the engine reads all keys and commits text; the GNOME Shell extension only renders UI and emits click signals.
@@ -48,7 +48,7 @@ stateDiagram-v2
 ## Module Layout
 
 ```text
-src/accent_hold/
+src/accentor/
 ├── core/        # Pure state machine, immutable actions, config, protocols
 ├── languages/   # TOML language pack loader and strict validator
 ├── ranking/     # Variant rankers (static order first; extensible later)

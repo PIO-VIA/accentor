@@ -13,15 +13,15 @@ from typing import Any
 
 import gi
 
-from accent_hold.constants import (
+from accentor.constants import (
     DBUS_INTERFACE,
     DBUS_INTERFACE_VERSION,
     DBUS_OBJECT_PATH,
     DBUS_POPUP_BUS_NAME,
 )
-from accent_hold.core.protocols import PopupPresenter
-from accent_hold.engine.dbus_presenter import DBusPresenter, load_dbus_interface_xml
-from accent_hold.engine.logging_utils import PrivacySafeLogger
+from accentor.core.protocols import PopupPresenter
+from accentor.engine.dbus_presenter import DBusPresenter, load_dbus_interface_xml
+from accentor.engine.logging_utils import PrivacySafeLogger
 
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib  # noqa: E402 - gi.require_version must precede import

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// GNOME Shell 50 extension entrypoint for accent-hold.
-// Owns session D-Bus service io.github.pio_via.AccentHold.Popup and renders
+// GNOME Shell 50 extension entrypoint for Accentor.
+// Owns session D-Bus service io.github.pio_via.Accentor.Popup and renders
 // the cursor-anchored popup; all keyboard decisions remain in the IBus engine.
 
 import Gio from 'gi://Gio';
@@ -10,10 +10,10 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {AccentPopup} from './popup.js';
 
-const DBUS_BUS_NAME = 'io.github.pio_via.AccentHold.Popup';
-const DBUS_OBJECT_PATH = '/io/github/pio_via/AccentHold/Popup';
+const DBUS_BUS_NAME = 'io.github.pio_via.Accentor.Popup';
+const DBUS_OBJECT_PATH = '/io/github/pio_via/Accentor/Popup';
 const DBUS_INTERFACE_VERSION = 1;
-const DBUS_XML_FILENAME = 'io.github.pio_via.AccentHold.Popup.xml';
+const DBUS_XML_FILENAME = 'io.github.pio_via.Accentor.Popup.xml';
 
 /**
  * Load the shared D-Bus introspection XML bundled with the extension (or from repo data/dbus/).
@@ -35,10 +35,10 @@ function loadSharedDbusXml(extensionPath) {
         }
     }
 
-    throw new Error(`accent-hold: shared D-Bus XML not found (${DBUS_XML_FILENAME})`);
+    throw new Error(`accentor: shared D-Bus XML not found (${DBUS_XML_FILENAME})`);
 }
 
-export default class AccentHoldExtension extends Extension {
+export default class AccentorExtension extends Extension {
     constructor(metadata) {
         super(metadata);
         this._popup = null;

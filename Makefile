@@ -37,7 +37,7 @@ test-js: ## Run pure Node.js unit tests for GNOME Shell extension geometry
 	npm run test:extension
 
 cov: ## Run test suite with branch coverage report
-	$(PYTEST) --cov=accent_hold --cov-report=term-missing
+	$(PYTEST) --cov=accentor --cov-report=term-missing
 
 check: lint lint-js typecheck cov test-js ## Run all quality checks (Python + JS)
 

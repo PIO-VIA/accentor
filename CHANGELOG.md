@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed the project, Python package (`src/accentor/`), IBus engine (`accentor`), D-Bus identifiers (`io.github.pio_via.Accentor.Popup`), GNOME Shell extension (`accentor@pio-via.github.io`), and St CSS classes (`.accentor-*`) from working name `accent-hold` to **Accentor** (ADR 0023).
+
 ### Added
 
 - Initial repository foundation (`src/` layout, PEP 621 `pyproject.toml`, `Makefile`, `ruff`, `mypy --strict`, `pytest`, `pre-commit`, GitHub Actions CI).

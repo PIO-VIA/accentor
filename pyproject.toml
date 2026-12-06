@@ -5,7 +5,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "accent-hold"
+name = "accentor"
 version = "0.1.0.dev0"
 description = "Hold-key accented character input method for Linux / GNOME / Wayland"
 readme = "README.md"
@@ -42,7 +42,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/accent_hold"]
+packages = ["src/accentor"]
 
 [tool.ruff]
 target-version = "py311"
@@ -88,9 +88,9 @@ enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 module = ["gi", "gi.*"]
 ignore_missing_imports = true
 
-# AccentHoldEngine subclasses GObject-introspected IBus.Engine (typed as Any without stubs).
+# AccentorEngine subclasses GObject-introspected IBus.Engine (typed as Any without stubs).
 [[tool.mypy.overrides]]
-module = ["accent_hold.engine.ibus_engine"]
+module = ["accentor.engine.ibus_engine"]
 disallow_subclassing_any = false
 
 [tool.pytest.ini_options]
@@ -100,7 +100,7 @@ addopts = ["-ra", "--strict-markers", "--strict-config"]
 
 [tool.coverage.run]
 branch = true
-source = ["accent_hold"]
+source = ["accentor"]
 
 [tool.coverage.report]
 show_missing = true

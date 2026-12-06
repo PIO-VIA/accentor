@@ -14,9 +14,9 @@ from tests.engine.test_controller import (
     _assert_presenter,
 )
 
-from accent_hold.constants import DBUS_INTERFACE
-from accent_hold.core import CursorRect, HoldCore
-from accent_hold.engine import (
+from accentor.constants import DBUS_INTERFACE
+from accentor.core import CursorRect, HoldCore
+from accentor.engine import (
     NO_CURSOR_RECT,
     DBusPresenter,
     EngineController,
@@ -24,8 +24,8 @@ from accent_hold.engine import (
     PrivacySafeLogger,
     load_dbus_interface_xml,
 )
-from accent_hold.languages import default_languages_dir, load_language_pack
-from accent_hold.ranking import StaticRanker
+from accentor.languages import default_languages_dir, load_language_pack
+from accentor.ranking import StaticRanker
 
 
 class _FakeDBusTransport:

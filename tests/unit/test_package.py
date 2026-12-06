@@ -3,10 +3,10 @@
 
 from __future__ import annotations
 
-import accent_hold
+import accentor
 
 
 def test_package_exposes_version() -> None:
     """Package defines a non-empty version string."""
-    assert isinstance(accent_hold.__version__, str)
-    assert accent_hold.__version__ != ""
+    assert isinstance(accentor.__version__, str)
+    assert accentor.__version__ != ""

@@ -7,9 +7,9 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Protocol
 
-from accent_hold.constants import DBUS_INTERFACE
-from accent_hold.core.config import CursorRect
-from accent_hold.engine.logging_utils import PrivacySafeLogger
+from accentor.constants import DBUS_INTERFACE
+from accentor.core.config import CursorRect
+from accentor.engine.logging_utils import PrivacySafeLogger
 
 # Sentinel coordinates transmitted when the input framework has not reported a cursor rect.
 NO_CURSOR_RECT = (-1, -1, 0, 0)

@@ -47,7 +47,7 @@ This document tracks non-functional performance budgets and reproducible measure
 
 - **Command**: `.venv/bin/python scripts/measure.py --live`
 - **OS / Session**: Ubuntu 26.04 LTS (`Linux-7.0.0-44-generic-x86_64`), GNOME Shell `50.1` (Wayland), IBus `1.5.34-rc2`, Python `3.14.4` (`python3-gi 3.56.2`)
-- **Live process**: `/usr/bin/python3 -m accent_hold.engine.main --ibus` (PID `678232`), after `735` real typed key events in a live desktop session.
+- **Live process**: `/usr/bin/python3 -m accentor.engine.main --ibus` (PID `678232`), after `735` real typed key events in a live desktop session.
 
 | Metric | Measured Result | Budget | Status |
 |---|---|---|---|

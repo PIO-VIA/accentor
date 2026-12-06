@@ -5,16 +5,16 @@ from __future__ import annotations
 
 from typing import Final
 
-# Application and freedesktop.org / GNOME reverse-DNS identifiers (ADR 0018).
-APP_NAME: Final[str] = "accent-hold"
-APP_ID: Final[str] = "io.github.pio_via.AccentHold"
+# Application and freedesktop.org / GNOME reverse-DNS identifiers (ADR 0023).
+APP_NAME: Final[str] = "accentor"
+APP_ID: Final[str] = "io.github.pio_via.Accentor"
 DBUS_BUS_NAME: Final[str] = APP_ID
-DBUS_OBJECT_PATH: Final[str] = "/io/github/pio_via/AccentHold/Popup"
+DBUS_OBJECT_PATH: Final[str] = "/io/github/pio_via/Accentor/Popup"
 DBUS_INTERFACE: Final[str] = f"{APP_ID}.Popup"
 DBUS_POPUP_BUS_NAME: Final[str] = DBUS_INTERFACE
 DBUS_INTERFACE_VERSION: Final[int] = 1
 GSETTINGS_SCHEMA_ID: Final[str] = APP_ID
-EXTENSION_UUID: Final[str] = "accent-hold@pio-via.github.io"
+EXTENSION_UUID: Final[str] = "accentor@pio-via.github.io"
 
 # Core hold-key defaults and invariants.
 DEFAULT_HOLD_MS: Final[int] = 300

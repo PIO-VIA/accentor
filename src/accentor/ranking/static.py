@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from accent_hold.core.config import RankContext
+from accentor.core.config import RankContext
 
 
 class StaticRanker:

@@ -27,7 +27,7 @@ export class AccentPopup {
         this._visible = false;
 
         this._container = new St.BoxLayout({
-            style_class: 'accent-hold-popup',
+            style_class: 'accentor-popup',
             orientation: Clutter.Orientation.HORIZONTAL,
             reactive: true,
             can_focus: false,
@@ -58,8 +58,8 @@ export class AccentPopup {
     _syncThemeClass() {
         const scheme = this._interfaceSettings.get_string('color-scheme');
         const isDark = scheme === 'prefer-dark';
-        this._container.remove_style_class_name(isDark ? 'accent-hold-light' : 'accent-hold-dark');
-        this._container.add_style_class_name(isDark ? 'accent-hold-dark' : 'accent-hold-light');
+        this._container.remove_style_class_name(isDark ? 'accentor-light' : 'accentor-dark');
+        this._container.add_style_class_name(isDark ? 'accentor-dark' : 'accentor-light');
     }
 
     /**
@@ -134,10 +134,10 @@ export class AccentPopup {
             return;
 
         if (this._items[this._selectedIndex])
-            this._items[this._selectedIndex].remove_style_class_name('accent-hold-item-selected');
+            this._items[this._selectedIndex].remove_style_class_name('accentor-item-selected');
 
         this._selectedIndex = index;
-        this._items[this._selectedIndex].add_style_class_name('accent-hold-item-selected');
+        this._items[this._selectedIndex].add_style_class_name('accentor-item-selected');
     }
 
     hide() {
@@ -178,12 +178,12 @@ export class AccentPopup {
 
             const charLabel = new St.Label({
                 text: variants[i],
-                style_class: 'accent-hold-char',
+                style_class: 'accentor-char',
                 x_align: Clutter.ActorAlign.CENTER,
             });
             const indexLabel = new St.Label({
                 text: String(i + 1),
-                style_class: 'accent-hold-index',
+                style_class: 'accentor-index',
                 x_align: Clutter.ActorAlign.CENTER,
             });
 
@@ -192,8 +192,8 @@ export class AccentPopup {
 
             const button = new St.Button({
                 style_class: i === clampedSelected
-                    ? 'accent-hold-item accent-hold-item-selected'
-                    : 'accent-hold-item',
+                    ? 'accentor-item accentor-item-selected'
+                    : 'accentor-item',
                 reactive: true,
                 track_hover: true,
                 can_focus: false,

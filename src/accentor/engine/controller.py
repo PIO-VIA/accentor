@@ -8,12 +8,12 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
-from accent_hold.core.actions import Actions, Commit, Hide, Preedit, Select, Show
-from accent_hold.core.config import CursorRect
-from accent_hold.core.hold import HoldCore, State
-from accent_hold.core.protocols import PopupPresenter
-from accent_hold.engine.keymap import translate_key_event
-from accent_hold.engine.logging_utils import PrivacySafeLogger
+from accentor.core.actions import Actions, Commit, Hide, Preedit, Select, Show
+from accentor.core.config import CursorRect
+from accentor.core.hold import HoldCore, State
+from accentor.core.protocols import PopupPresenter
+from accentor.engine.keymap import translate_key_event
+from accentor.engine.logging_utils import PrivacySafeLogger
 
 
 class TextSink(Protocol):

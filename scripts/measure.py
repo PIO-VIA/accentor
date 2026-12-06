@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reproducible performance benchmark and live engine profiler for accent-hold.
+"""Reproducible performance benchmark and live engine profiler for accentor.
 
 Supports:
 1. Synthetic HoldCore benchmark (latency distribution over mixed key workloads).
 2. Live engine inspection (--live): reads Pss/Rss of the running IBus engine process
    via /proc/<pid>/smaps_rollup, summarizes real key-event durations from
-   ~/.local/state/accent-hold/engine.log, and measures cold engine import/startup time.
+   ~/.local/state/accentor/engine.log, and measures cold engine import/startup time.
 """
 
 from __future__ import annotations
@@ -21,10 +21,10 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from accent_hold.core import HoldCore
-from accent_hold.engine.logging_utils import default_log_path
-from accent_hold.languages import default_languages_dir, load_language_pack
-from accent_hold.ranking import StaticRanker
+from accentor.core import HoldCore
+from accentor.engine.logging_utils import default_log_path
+from accentor.languages import default_languages_dir, load_language_pack
+from accentor.ranking import StaticRanker
 
 _KEY_EVENT_RE = re.compile(r"event=key\s+duration_us=([0-9]+(?:\.[0-9]+)?)\s+handled=(True|False)")
 _FAIL_OPEN_RE = re.compile(r"event=fail_open\b")
@@ -68,7 +68,7 @@ def read_smaps_rollup_kb(pid: int) -> dict[str, int]:
 
 
 def find_running_engine_pid() -> int | None:
-    """Locate the PID of a running ``accent_hold.engine.main`` process via ``/proc``."""
+    """Locate the PID of a running ``accentor.engine.main`` process via ``/proc``."""
     proc_root = Path("/proc")
     if not proc_root.exists():
         return None
@@ -83,7 +83,7 @@ def find_running_engine_pid() -> int | None:
             cmdline = (entry / "cmdline").read_bytes().decode("utf-8", errors="ignore")
         except OSError:
             continue
-        if "accent_hold.engine.main" in cmdline:
+        if "accentor.engine.main" in cmdline:
             return pid
     return None
 
@@ -143,8 +143,8 @@ def measure_engine_startup_ms(runs: int = 5) -> float:
     """Measure median cold startup time (ms) of system Python importing IBus + loading fr.toml."""
     snippet = (
         "import gi; gi.require_version('IBus', '1.0'); "
-        "from accent_hold.engine.ibus_engine import AccentHoldEngine; "
-        "from accent_hold.languages import default_languages_dir, load_language_pack; "
+        "from accentor.engine.ibus_engine import AccentorEngine; "
+        "from accentor.languages import default_languages_dir, load_language_pack; "
         "load_language_pack(default_languages_dir() / 'fr.toml')"
     )
     samples_ms: list[float] = []
@@ -239,9 +239,7 @@ def _print_summary(label: str, summary: LatencySummary, *, budget_us: float | No
 
 def main(argv: list[str] | None = None) -> int:
     """Entry point for synthetic HoldCore benchmark and live engine profiling."""
-    parser = argparse.ArgumentParser(
-        description="Measure accent-hold core and live engine metrics."
-    )
+    parser = argparse.ArgumentParser(description="Measure accentor core and live engine metrics.")
     parser.add_argument(
         "--iterations",
         type=int,
@@ -283,7 +281,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"Pss={mem.get('Pss', 0)} kB ({pss_mib:.1f} MiB)  (budget: < 50.0 MiB)"
             )
         else:
-            print("Live IBus engine memory: no running accent_hold.engine.main process found.")
+            print("Live IBus engine memory: no running accentor.engine.main process found.")
 
         log_file = args.log_path if args.log_path is not None else default_log_path()
         if log_file.exists():

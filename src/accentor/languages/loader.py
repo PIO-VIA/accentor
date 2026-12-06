@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from accent_hold.constants import MAX_VARIANTS_PER_KEY
+from accentor.constants import MAX_VARIANTS_PER_KEY
 
 # BCP-47 style language tag (e.g. "fr", "en-US", "pt-BR", "sr-Cyrl").
 _LANG_CODE_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
@@ -205,7 +205,7 @@ def load_language_pack(path: Path) -> TomlLanguagePack:
 
 def default_languages_dir() -> Path:
     """Return the repository/bundled ``data/languages`` directory when running from source."""
-    # src/accent_hold/languages/loader.py -> repo root is 3 parents up from accent_hold.
+    # src/accentor/languages/loader.py -> repo root is 3 parents up from accentor.
     return Path(__file__).resolve().parents[3] / "data" / "languages"
 
 

@@ -44,7 +44,7 @@ jobs:
         run: mypy src tests scripts
 
       - name: Run test suite with coverage (pytest)
-        run: pytest --cov=accent_hold --cov-report=term-missing
+        run: pytest --cov=accentor --cov-report=term-missing
 
   extension-lint:
     name: GNOME Extension Lint (ESLint)

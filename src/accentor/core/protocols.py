@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Structural protocols defining the Open/Closed extension points of accent-hold."""
+"""Structural protocols defining the Open/Closed extension points of accentor."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 from typing import Protocol
 
-from accent_hold.core.config import CursorRect, RankContext
+from accentor.core.config import CursorRect, RankContext
 
 
 class LanguageProvider(Protocol):

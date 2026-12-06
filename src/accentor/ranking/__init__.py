@@ -3,6 +3,6 @@
 
 from __future__ import annotations
 
-from accent_hold.ranking.static import StaticRanker
+from accentor.ranking.static import StaticRanker
 
 __all__ = ["StaticRanker"]

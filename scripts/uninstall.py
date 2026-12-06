@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reversible uninstaller for the accent-hold IBus engine.
+"""Reversible uninstaller for the accentor IBus engine.
 
-Restores the backed-up GNOME input-sources value (or removes only ('ibus', 'accent-hold')
+Restores the backed-up GNOME input-sources value (or removes only ('ibus', 'accentor')
 if no backup exists), removes the IBus component XML and user-space files, and restarts IBus.
 """
 
@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from accent_hold.constants import APP_NAME, EXTENSION_UUID
+from accentor.constants import APP_NAME, EXTENSION_UUID
 
 SYSTEM_IBUS_COMPONENT_XML = Path("/usr/share/ibus/component") / f"{APP_NAME}.xml"
 GSETTINGS_SCHEMA = "org.gnome.desktop.input-sources"
@@ -33,7 +33,7 @@ def backup_path() -> Path:
 
 
 def remove_input_source(raw_gsettings: str) -> str:
-    """Remove only ``('ibus', 'accent-hold')`` from a GSettings sources string."""
+    """Remove only ``('ibus', 'accentor')`` from a GSettings sources string."""
     parsed = ast.literal_eval(raw_gsettings.strip())
     if not isinstance(parsed, list):
         msg = f"Unexpected gsettings sources format: {raw_gsettings!r}"
@@ -73,8 +73,8 @@ def _system_user_site_packages() -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Uninstall accent-hold and restore the user's prior GNOME input sources."""
-    parser = argparse.ArgumentParser(description="Uninstall the accent-hold IBus engine.")
+    """Uninstall accentor and restore the user's prior GNOME input sources."""
+    parser = argparse.ArgumentParser(description="Uninstall the accentor IBus engine.")
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     sudo_bin = _which("sudo")
     ibus_bin = _which("ibus")
 
-    # 1. Restore GNOME input sources first so IBus is no longer pointing to accent-hold.
+    # 1. Restore GNOME input sources first so IBus is no longer pointing to accentor.
     bkp = backup_path()
     if bkp.exists():
         restored = bkp.read_text(encoding="utf-8").strip()

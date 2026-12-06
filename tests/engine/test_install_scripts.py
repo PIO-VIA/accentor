@@ -9,7 +9,7 @@ import pytest
 from scripts.install import append_input_source, install_extension, render_component_xml
 from scripts.uninstall import remove_input_source
 
-from accent_hold.constants import APP_NAME, DBUS_BUS_NAME, DBUS_INTERFACE
+from accentor.constants import APP_NAME, DBUS_BUS_NAME, DBUS_INTERFACE
 
 
 def test_render_component_xml_substitutes_all_placeholders() -> None:
@@ -18,22 +18,22 @@ def test_render_component_xml_substitutes_all_placeholders() -> None:
         Path(__file__).resolve().parents[2] / "data" / "ibus" / f"{APP_NAME}.xml.in"
     ).read_text(encoding="utf-8")
     rendered = render_component_xml(
-        template, exec_path=Path("/home/user/.local/libexec/ibus-engine-accent-hold")
+        template, exec_path=Path("/home/user/.local/libexec/ibus-engine-accentor")
     )
 
     assert "@" not in rendered
     assert f"<name>{DBUS_BUS_NAME}</name>" in rendered
     assert f"<name>{APP_NAME}</name>" in rendered
-    assert "<exec>/home/user/.local/libexec/ibus-engine-accent-hold --ibus</exec>" in rendered
+    assert "<exec>/home/user/.local/libexec/ibus-engine-accentor --ibus</exec>" in rendered
     assert "<layout>default</layout>" in rendered
 
 
 def test_append_and_remove_input_source_preserves_existing_layouts() -> None:
-    """Appending and removing accent-hold never overwrites existing GNOME layouts."""
+    """Appending and removing accentor never overwrites existing GNOME layouts."""
     original = "[('xkb', 'us'), ('ibus', 'typing-booster'), ('xkb', 'fr+azerty')]"
     added = append_input_source(original)
     assert added == (
-        "[('xkb', 'us'), ('ibus', 'typing-booster'), ('xkb', 'fr+azerty'), ('ibus', 'accent-hold')]"
+        "[('xkb', 'us'), ('ibus', 'typing-booster'), ('xkb', 'fr+azerty'), ('ibus', 'accentor')]"
     )
     # Idempotent append.
     assert append_input_source(added) == added

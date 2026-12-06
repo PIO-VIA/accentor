@@ -7,7 +7,7 @@ from collections.abc import Sequence
 
 import pytest
 
-from accent_hold.constants import (
+from accentor.constants import (
     DEFAULT_HOLD_MS,
     KEY_ESCAPE,
     KEY_LEFT,
@@ -15,7 +15,7 @@ from accent_hold.constants import (
     KEY_RETURN,
     KEY_RIGHT,
 )
-from accent_hold.core import (
+from accentor.core import (
     Commit,
     CursorRect,
     Hide,
@@ -27,8 +27,8 @@ from accent_hold.core import (
     Show,
     State,
 )
-from accent_hold.languages import default_languages_dir, load_language_pack
-from accent_hold.ranking import StaticRanker
+from accentor.languages import default_languages_dir, load_language_pack
+from accentor.ranking import StaticRanker
 
 
 @pytest.fixture

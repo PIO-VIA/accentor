@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Shared D-Bus contract loaded by both the Python IBus engine and the GJS GNOME Shell extension. -->
 <node>
-  <interface name="io.github.pio_via.AccentHold.Popup">
+  <interface name="io.github.pio_via.Accentor.Popup">
     <property name="InterfaceVersion" type="u" access="read"/>
 
     <method name="Show">

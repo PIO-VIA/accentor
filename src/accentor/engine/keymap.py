@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-from accent_hold.constants import KEY_ESCAPE, KEY_LEFT, KEY_OTHER, KEY_RETURN, KEY_RIGHT
+from accentor.constants import KEY_ESCAPE, KEY_LEFT, KEY_OTHER, KEY_RETURN, KEY_RIGHT
 
 # IBus.ModifierType bitmasks verified by live introspection.
 MOD_SHIFT: Final[int] = 0x1
@@ -23,7 +23,7 @@ MOD_HYPER: Final[int] = 0x8000000
 MOD_META: Final[int] = 0x10000000
 MOD_RELEASE: Final[int] = 0x40000000
 
-# Any shortcut modifier must never be intercepted by accent-hold (ADR 0012).
+# Any shortcut modifier must never be intercepted by accentor (ADR 0012).
 SHORTCUT_MODIFIERS: Final[int] = (
     MOD_CONTROL | MOD_MOD1 | MOD_MOD4 | MOD_SUPER | MOD_HYPER | MOD_META
 )

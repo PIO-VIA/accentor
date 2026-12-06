@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from accent_hold.languages.loader import (
+from accentor.languages.loader import (
     LanguagePackError,
     TomlLanguagePack,
     default_languages_dir,
