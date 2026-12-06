@@ -1,0 +1,81 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* GNOME Shell 50 St stylesheet for accent-hold popup.
+ * Uses explicit dark/light classes because St CSS does not support browser var(--*).
+ */
+
+.accent-hold-popup {
+  padding: 6px;
+  spacing: 4px;
+  border-radius: 14px;
+  border-width: 1px;
+  border-style: solid;
+  box-shadow: 0 6px 20px 0 rgba(0, 0, 0, 0.28);
+}
+
+.accent-hold-popup.accent-hold-dark {
+  background-color: rgba(42, 42, 46, 0.96);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.accent-hold-popup.accent-hold-light {
+  background-color: rgba(250, 250, 252, 0.97);
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 18px 0 rgba(0, 0, 0, 0.16);
+}
+
+.accent-hold-item {
+  min-width: 34px;
+  padding: 5px 8px 4px 8px;
+  border-radius: 9px;
+  background-color: transparent;
+  border-color: transparent;
+  transition-duration: 100ms;
+}
+
+.accent-hold-dark .accent-hold-item:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+}
+
+.accent-hold-light .accent-hold-item:hover {
+  background-color: rgba(0, 0, 0, 0.07);
+}
+
+.accent-hold-item-selected,
+.accent-hold-item-selected:hover {
+  background-color: #3584e4;
+}
+
+.accent-hold-char {
+  font-size: 16pt;
+  font-weight: 600;
+}
+
+.accent-hold-dark .accent-hold-char {
+  color: #f6f5f4;
+}
+
+.accent-hold-light .accent-hold-char {
+  color: #241f31;
+}
+
+.accent-hold-item-selected .accent-hold-char {
+  color: #ffffff;
+}
+
+.accent-hold-index {
+  font-size: 8.5pt;
+  font-weight: 500;
+  padding-top: 1px;
+}
+
+.accent-hold-dark .accent-hold-index {
+  color: rgba(246, 245, 244, 0.58);
+}
+
+.accent-hold-light .accent-hold-index {
+  color: rgba(36, 31, 49, 0.55);
+}
+
+.accent-hold-item-selected .accent-hold-index {
+  color: rgba(255, 255, 255, 0.88);
+}

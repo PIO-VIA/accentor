@@ -1,0 +1,10 @@
+{
+  "uuid": "accent-hold@pio-via.github.io",
+  "name": "Accent Hold",
+  "description": "Cursor-anchored accent variant popup for the accent-hold IBus input method.",
+  "shell-version": [
+    "50"
+  ],
+  "url": "https://github.com/PIO-VIA/accent-hold",
+  "version": 1
+}
