@@ -17,6 +17,7 @@ USER_SHARE="$HOME/.local/share/$APP_NAME"
 USER_PY_DIR="$USER_SHARE/python"
 USER_LIBEXEC="$HOME/.local/libexec"
 USER_BIN="$HOME/.local/bin"
+USER_APPS="$HOME/.local/share/applications"
 USER_EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$EXT_UUID"
 USER_GLIB_SCHEMAS="$HOME/.local/share/glib-2.0/schemas"
 SYSTEM_IBUS_XML="/usr/share/ibus/component/$APP_NAME.xml"
@@ -56,7 +57,7 @@ find "$USER_PY_DIR/$APP_NAME" -name '__pycache__' -type d -exec rm -rf {} + 2>/d
 cp "$SCRIPT_DIR/data/languages/"*.toml "$USER_SHARE/languages/"
 cp "$SCRIPT_DIR/data/dbus/$DBUS_INTERFACE.xml" "$USER_SHARE/dbus/"
 
-echo "==> [2/5] Creating launchers ($USER_LIBEXEC/ibus-engine-$APP_NAME and $USER_BIN/accentor-setup)"
+echo "==> [2/5] Creating launchers ($USER_LIBEXEC/ibus-{engine,setup}-$APP_NAME, $USER_BIN/accentor-{setup,prefs})"
 cat > "$USER_LIBEXEC/ibus-engine-$APP_NAME" <<EOF
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -68,14 +69,17 @@ chmod 0755 "$USER_LIBEXEC/ibus-engine-$APP_NAME"
 cat > "$USER_LIBEXEC/ibus-setup-$APP_NAME" <<EOF
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-if ! gnome-extensions prefs "$EXT_UUID"; then
-    if command -v notify-send >/dev/null 2>&1; then
-        notify-send 'Accentor' 'Log out and log back in once so GNOME Shell loads Accentor preferences.'
-    fi
-    exit 1
-fi
+export PYTHONPATH="$USER_PY_DIR\${PYTHONPATH:+:\$PYTHONPATH}"
+exec /usr/bin/python3 -m accentor.ui.app "\$@"
 EOF
 chmod 0755 "$USER_LIBEXEC/ibus-setup-$APP_NAME"
+
+cp "$USER_LIBEXEC/ibus-setup-$APP_NAME" "$USER_BIN/accentor-prefs"
+chmod 0755 "$USER_BIN/accentor-prefs"
+
+mkdir -p "$USER_APPS"
+sed -e "s|@PREFS_EXEC@|$USER_BIN/accentor-prefs|g" \
+    "$SCRIPT_DIR/data/desktop/$DBUS_BUS_NAME.desktop.in" > "$USER_APPS/$DBUS_BUS_NAME.desktop"
 
 cat > "$USER_BIN/accentor-setup" <<EOF
 #!/bin/sh

@@ -20,6 +20,7 @@ from pathlib import Path
 
 from accentor import __version__
 from accentor.constants import (
+    APP_ID,
     APP_NAME,
     DBUS_BUS_NAME,
     DBUS_INTERFACE,
@@ -115,6 +116,7 @@ def build_deb_package(root: Path, out_dir: Path, *, version: str) -> Path:
         ibus_dir = pkg / "usr" / "share" / "ibus" / "component"
         lang_dir = pkg / "usr" / "share" / APP_NAME / "languages"
         dbus_dir = pkg / "usr" / "share" / APP_NAME / "dbus"
+        apps_dir = pkg / "usr" / "share" / "applications"
         ext_dir = pkg / "usr" / "share" / "gnome-shell" / "extensions" / EXTENSION_UUID
         schema_dir = pkg / "usr" / "share" / "glib-2.0" / "schemas"
         doc_dir = pkg / "usr" / "share" / "doc" / APP_NAME
@@ -126,6 +128,7 @@ def build_deb_package(root: Path, out_dir: Path, *, version: str) -> Path:
             ibus_dir,
             lang_dir,
             dbus_dir,
+            apps_dir,
             schema_dir,
             doc_dir,
         ):
@@ -149,19 +152,17 @@ def build_deb_package(root: Path, out_dir: Path, *, version: str) -> Path:
         launcher.chmod(0o755)
 
         setup_helper = libexec_dir / f"ibus-setup-{APP_NAME}"
-        setup_helper.write_text(
+        prefs_script = (
             "#!/bin/sh\n"
             "# SPDX-License-Identifier: GPL-3.0-or-later\n"
-            f'if ! gnome-extensions prefs "{EXTENSION_UUID}"; then\n'
-            "  if command -v notify-send >/dev/null 2>&1; then\n"
-            "    notify-send 'Accentor' "
-            "'Log out and log back in once so GNOME Shell loads Accentor preferences.'\n"
-            "  fi\n"
-            "  exit 1\n"
-            "fi\n",
-            encoding="utf-8",
+            'exec /usr/bin/python3 -m accentor.ui.app "$@"\n'
         )
+        setup_helper.write_text(prefs_script, encoding="utf-8")
         setup_helper.chmod(0o755)
+
+        prefs_cli = bin_dir / f"{APP_NAME}-prefs"
+        prefs_cli.write_text(prefs_script, encoding="utf-8")
+        prefs_cli.chmod(0o755)
 
         setup_cli = bin_dir / f"{APP_NAME}-setup"
         setup_cli.write_text(
@@ -171,6 +172,14 @@ def build_deb_package(root: Path, out_dir: Path, *, version: str) -> Path:
             encoding="utf-8",
         )
         setup_cli.chmod(0o755)
+
+        desktop_tpl = (root / "data" / "desktop" / f"{APP_ID}.desktop.in").read_text(
+            encoding="utf-8"
+        )
+        (apps_dir / f"{APP_ID}.desktop").write_text(
+            desktop_tpl.replace("@PREFS_EXEC@", f"/usr/bin/{APP_NAME}-prefs"),
+            encoding="utf-8",
+        )
 
         # 3. IBus component XML pointing to /usr/libexec/ibus-{engine,setup}-accentor.
         template = (root / "data" / "ibus" / f"{APP_NAME}.xml.in").read_text(encoding="utf-8")
@@ -208,7 +217,7 @@ def build_deb_package(root: Path, out_dir: Path, *, version: str) -> Path:
             "Architecture: all\n"
             "Maintainer: PIO <piodjiele@gmail.com>\n"
             "Depends: python3 (>= 3.11), ibus, python3-gi, gir1.2-ibus-1.0, libglib2.0-bin\n"
-            "Recommends: gjs, gnome-shell (>= 50)\n"
+            "Recommends: gjs, gnome-shell (>= 50), gir1.2-gtk-4.0, gir1.2-adw-1\n"
             "Homepage: https://github.com/PIO-VIA/accentor\n"
             "Description: Hold-key accented character input method for Linux / GNOME / Wayland\n"
             " Accentor reproduces macOS-style press-and-hold accented character selection\n"

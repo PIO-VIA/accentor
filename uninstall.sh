@@ -11,6 +11,7 @@ EXT_UUID="accentor@pio-via.github.io"
 USER_SHARE="$HOME/.local/share/$APP_NAME"
 USER_LIBEXEC="$HOME/.local/libexec"
 USER_BIN="$HOME/.local/bin"
+USER_APPS="$HOME/.local/share/applications"
 USER_EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$EXT_UUID"
 USER_GLIB_SCHEMAS="$HOME/.local/share/glib-2.0/schemas"
 SYSTEM_IBUS_XML="/usr/share/ibus/component/$APP_NAME.xml"
@@ -32,7 +33,7 @@ fi
 
 echo "==> [3/4] Removing user-space Accentor files and GNOME extension"
 rm -rf "$USER_EXT_DIR" "$USER_SHARE"
-rm -f "$USER_LIBEXEC/ibus-engine-$APP_NAME" "$USER_LIBEXEC/ibus-setup-$APP_NAME" "$USER_BIN/accentor-setup"
+rm -f "$USER_LIBEXEC/ibus-engine-$APP_NAME" "$USER_LIBEXEC/ibus-setup-$APP_NAME" "$USER_BIN/accentor-setup" "$USER_BIN/accentor-prefs" "$USER_APPS/$GSETTINGS_SCHEMA.desktop"
 if [ -f "$USER_GLIB_SCHEMAS/$GSETTINGS_SCHEMA.gschema.xml" ]; then
     rm -f "$USER_GLIB_SCHEMAS/$GSETTINGS_SCHEMA.gschema.xml"
     glib-compile-schemas "$USER_GLIB_SCHEMAS" 2>/dev/null || true

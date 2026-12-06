@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Accentor
+GenericName=Accent Input Preferences
+Comment=Manage accent language packs and settings for Accentor
+Exec=@PREFS_EXEC@
+Icon=input-keyboard
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=accent;diacritics;keyboard;language;ibus;accentor;
+StartupNotify=true

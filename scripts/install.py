@@ -21,6 +21,7 @@ from pathlib import Path
 
 from accentor import __version__
 from accentor.constants import (
+    APP_ID,
     APP_NAME,
     DBUS_BUS_NAME,
     DBUS_INTERFACE,
@@ -186,8 +187,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
     local_libexec = Path.home() / ".local" / "libexec"
+    local_bin = Path.home() / ".local" / "bin"
+    local_apps = Path.home() / ".local" / "share" / "applications"
     launcher_path = local_libexec / f"ibus-engine-{APP_NAME}"
     setup_path = local_libexec / f"ibus-setup-{APP_NAME}"
+    prefs_bin = local_bin / f"{APP_NAME}-prefs"
+    desktop_path = local_apps / f"{APP_ID}.desktop"
     user_xml_dir = Path.home() / ".local" / "share" / APP_NAME
     user_xml_path = user_xml_dir / f"{APP_NAME}.xml"
     system_xml_path = SYSTEM_IBUS_COMPONENT_DIR / f"{APP_NAME}.xml"
@@ -196,6 +201,8 @@ def main(argv: list[str] | None = None) -> int:
 
     template = (root / "data" / "ibus" / f"{APP_NAME}.xml.in").read_text(encoding="utf-8")
     rendered_xml = render_component_xml(template, exec_path=launcher_path, setup_path=setup_path)
+    desktop_tpl = (root / "data" / "desktop" / f"{APP_ID}.desktop.in").read_text(encoding="utf-8")
+    rendered_desktop = desktop_tpl.replace("@PREFS_EXEC@", str(prefs_bin))
     launcher_script = (
         "#!/bin/sh\n"
         "# SPDX-License-Identifier: GPL-3.0-or-later\n"
@@ -204,13 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     setup_script = (
         "#!/bin/sh\n"
         "# SPDX-License-Identifier: GPL-3.0-or-later\n"
-        f'if ! gnome-extensions prefs "{EXTENSION_UUID}"; then\n'
-        "  if command -v notify-send >/dev/null 2>&1; then\n"
-        "    notify-send 'Accentor' "
-        "'Log out and log back in once so GNOME Shell loads Accentor preferences.'\n"
-        "  fi\n"
-        "  exit 1\n"
-        "fi\n"
+        'exec /usr/bin/python3 -m accentor.ui.app "$@"\n'
     )
 
     print(f"[1/4] Link src/ into system Python user site-packages: {pth_path}")
@@ -218,13 +219,18 @@ def main(argv: list[str] | None = None) -> int:
         user_site.mkdir(parents=True, exist_ok=True)
         pth_path.write_text(f"{root / 'src'}\n", encoding="utf-8")
 
-    print(f"[2/4] Write user launcher & setup scripts: {launcher_path}, {setup_path}")
+    print(f"[2/4] Write launcher, Language Manager GUI, and .desktop entry: {desktop_path}")
     if not args.dry_run:
         local_libexec.mkdir(parents=True, exist_ok=True)
+        local_bin.mkdir(parents=True, exist_ok=True)
+        local_apps.mkdir(parents=True, exist_ok=True)
         launcher_path.write_text(launcher_script, encoding="utf-8")
         launcher_path.chmod(0o755)
         setup_path.write_text(setup_script, encoding="utf-8")
         setup_path.chmod(0o755)
+        prefs_bin.write_text(setup_script, encoding="utf-8")
+        prefs_bin.chmod(0o755)
+        desktop_path.write_text(rendered_desktop, encoding="utf-8")
         user_xml_dir.mkdir(parents=True, exist_ok=True)
         user_xml_path.write_text(rendered_xml, encoding="utf-8")
 

@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from accentor.constants import APP_NAME, EXTENSION_UUID
+from accentor.constants import APP_ID, APP_NAME, EXTENSION_UUID
 
 SYSTEM_IBUS_COMPONENT_XML = Path("/usr/share/ibus/component") / f"{APP_NAME}.xml"
 GSETTINGS_SCHEMA = "org.gnome.desktop.input-sources"
@@ -138,10 +138,12 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("  (not present)")
 
-    # 4. Remove user-space launcher, setup helper, XML copy, and .pth link.
+    # 4. Remove user-space launcher, setup helper, .desktop entry, XML copy, and .pth link.
     user_files = (
         Path.home() / ".local" / "libexec" / f"ibus-engine-{APP_NAME}",
         Path.home() / ".local" / "libexec" / f"ibus-setup-{APP_NAME}",
+        Path.home() / ".local" / "bin" / f"{APP_NAME}-prefs",
+        Path.home() / ".local" / "share" / "applications" / f"{APP_ID}.desktop",
         Path.home() / ".local" / "share" / APP_NAME / f"{APP_NAME}.xml",
         _system_user_site_packages() / f"{APP_NAME}.pth",
     )

@@ -33,6 +33,7 @@ dependencies = []
 
 [project.scripts]
 accentor-setup = "accentor.cli:main"
+accentor-prefs = "accentor.ui.app:main"
 
 [project.optional-dependencies]
 dev = [
@@ -93,9 +94,9 @@ enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 module = ["gi", "gi.*"]
 ignore_missing_imports = true
 
-# AccentorEngine subclasses GObject-introspected IBus.Engine (typed as Any without stubs).
+# GObject-introspected subclasses (IBus.Engine, Adw.Application) are typed as Any without stubs.
 [[tool.mypy.overrides]]
-module = ["accentor.engine.ibus_engine"]
+module = ["accentor.engine.ibus_engine", "accentor.ui.app"]
 disallow_subclassing_any = false
 
 [tool.pytest.ini_options]
