@@ -15,6 +15,7 @@ from scripts.build_packages import (
     build_universal_tarball,
     write_sha256sums,
 )
+from scripts.extract_release_notes import build_release_notes, extract_changelog_section
 from scripts.install import append_input_source, install_extension, render_component_xml
 from scripts.uninstall import remove_input_source
 
@@ -118,6 +119,20 @@ def test_build_packages_produces_valid_zip_deb_tarball_and_sums(tmp_path: Path) 
     sums_text = sums_path.read_text(encoding="utf-8")
     for artifact in built:
         assert artifact.name in sums_text
+
+
+def test_extract_release_notes_reads_changelog_section() -> None:
+    """Release notes script extracts exact CHANGELOG section and renders install instructions."""
+    changelog = (Path(__file__).resolve().parents[2] / "CHANGELOG.md").read_text(encoding="utf-8")
+    section = extract_changelog_section(changelog, "0.2.0")
+    assert "Language Manager" in section
+    assert "Deutsch" in section
+    assert "0.1.1" not in section
+
+    notes = build_release_notes(changelog, "v0.2.0")
+    assert "# Accentor v0.2.0" in notes
+    assert "accentor_0.2.0_all.deb" in notes
+    assert "accentor-0.2.0-linux.tar.gz" in notes
 
 
 def test_invalid_gsettings_format_raises_value_error() -> None:
