@@ -8,7 +8,8 @@ IBus 1.5.34-rc2 / PyGObject 3.56.2 on Ubuntu 26.04 LTS.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from typing import Any
+from typing import Any, ClassVar
+from weakref import WeakSet
 
 import gi
 
@@ -118,6 +119,8 @@ class AccentHoldEngine(IBus.Engine):
     _shared_ranker: Ranker | None = None
     _shared_config: HoldConfig | None = None
     _shared_logger: PrivacySafeLogger | None = None
+    _external_presenter: PopupPresenter | None = None
+    _instances: ClassVar[WeakSet[AccentHoldEngine]] = WeakSet()
 
     @classmethod
     def configure_factory_defaults(
@@ -134,6 +137,20 @@ class AccentHoldEngine(IBus.Engine):
         cls._shared_config = config
         cls._shared_logger = logger
 
+    @classmethod
+    def set_external_presenter(cls, presenter: PopupPresenter | None) -> None:
+        """Switch all live engines to an external presenter (or back to NativePresenter if None)."""
+        cls._external_presenter = presenter
+        for instance in list(cls._instances):
+            target = presenter if presenter is not None else instance._native_presenter
+            instance._controller.set_presenter(target)
+
+    @classmethod
+    def dispatch_variant_clicked(cls, index: int) -> None:
+        """Route a D-Bus ``VariantClicked`` signal to active engine instances."""
+        for instance in list(cls._instances):
+            instance._controller.on_variant_clicked(index)
+
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         provider = self._shared_provider or _load_default_provider()
@@ -146,16 +163,22 @@ class AccentHoldEngine(IBus.Engine):
 
         core = HoldCore(language_provider=provider, ranker=ranker, config=config)
         text_sink = IBusTextSink(self)
-        native_presenter: PopupPresenter = NativePresenter(IBusLookupSink(self))
+        self._native_presenter: PopupPresenter = NativePresenter(IBusLookupSink(self))
+        active_presenter = (
+            self._external_presenter
+            if self._external_presenter is not None
+            else self._native_presenter
+        )
         scheduler = GLibTimerScheduler()
 
         self._controller = EngineController(
             core=core,
             text_sink=text_sink,
-            presenter=native_presenter,
+            presenter=active_presenter,
             scheduler=scheduler,
             logger=logger,
         )
+        self._instances.add(self)
 
     @property
     def controller(self) -> EngineController:
@@ -187,6 +210,12 @@ class AccentHoldEngine(IBus.Engine):
     def do_disable(self) -> None:
         """Clean up state when the user switches away from accent-hold."""
         self._controller.on_disable()
+
+    def do_destroy(self) -> None:
+        """Clean up state and unregister instance when IBus destroys this engine."""
+        self._controller.on_disable()
+        self._instances.discard(self)
+        super().do_destroy()
 
 
 __all__ = [

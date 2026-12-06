@@ -1,0 +1,28 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+  "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Shared D-Bus contract loaded by both the Python IBus engine and the GJS GNOME Shell extension. -->
+<node>
+  <interface name="io.github.pio_via.AccentHold.Popup">
+    <property name="InterfaceVersion" type="u" access="read"/>
+
+    <method name="Show">
+      <arg name="variants" type="as" direction="in"/>
+      <arg name="selected" type="i" direction="in"/>
+      <arg name="x" type="i" direction="in"/>
+      <arg name="y" type="i" direction="in"/>
+      <arg name="w" type="i" direction="in"/>
+      <arg name="h" type="i" direction="in"/>
+    </method>
+
+    <method name="Select">
+      <arg name="index" type="i" direction="in"/>
+    </method>
+
+    <method name="Hide"/>
+
+    <signal name="VariantClicked">
+      <arg name="index" type="i"/>
+    </signal>
+  </interface>
+</node>

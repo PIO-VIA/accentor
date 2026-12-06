@@ -13,6 +13,7 @@ import gi
 from accent_hold import __version__
 from accent_hold.constants import APP_NAME, DBUS_BUS_NAME, DEFAULT_HOLD_MS, DEFAULT_LANGUAGE
 from accent_hold.core import HoldConfig
+from accent_hold.engine.dbus_bridge import ExtensionBusWatcher
 from accent_hold.engine.ibus_engine import AccentHoldEngine
 from accent_hold.engine.logging_utils import PrivacySafeLogger, configure_file_logger
 from accent_hold.languages import default_languages_dir, load_language_pack
@@ -70,15 +71,27 @@ class _EngineApplication:
             component.add_engine(engine_desc)
             self._bus.register_component(component)
 
+        self._watcher = ExtensionBusWatcher(
+            on_available=AccentHoldEngine.set_external_presenter,
+            on_unavailable=lambda: AccentHoldEngine.set_external_presenter(None),
+            on_variant_clicked=AccentHoldEngine.dispatch_variant_clicked,
+            logger=self._logger,
+        )
+        self._watcher.start()
+
         self._logger.log_lifecycle("engine_started", state="idle")
 
     def _on_disconnected(self, _bus: Any) -> None:
         self._logger.log_lifecycle("bus_disconnected", state="idle")
+        self._watcher.stop()
         self._mainloop.quit()
 
     def run(self) -> None:
         """Start the GLib event loop until SIGINT/SIGTERM or IBus disconnect."""
-        self._mainloop.run()
+        try:
+            self._mainloop.run()
+        finally:
+            self._watcher.stop()
 
     def quit(self) -> None:
         """Quit the GLib event loop gracefully."""

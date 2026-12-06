@@ -11,8 +11,10 @@ APP_ID: Final[str] = "io.github.pio_via.AccentHold"
 DBUS_BUS_NAME: Final[str] = APP_ID
 DBUS_OBJECT_PATH: Final[str] = "/io/github/pio_via/AccentHold/Popup"
 DBUS_INTERFACE: Final[str] = f"{APP_ID}.Popup"
+DBUS_POPUP_BUS_NAME: Final[str] = DBUS_INTERFACE
 DBUS_INTERFACE_VERSION: Final[int] = 1
 GSETTINGS_SCHEMA_ID: Final[str] = APP_ID
+EXTENSION_UUID: Final[str] = "accent-hold@pio-via.github.io"
 
 # Core hold-key defaults and invariants.
 DEFAULT_HOLD_MS: Final[int] = 300
@@ -35,8 +37,10 @@ __all__ = [
     "DBUS_INTERFACE",
     "DBUS_INTERFACE_VERSION",
     "DBUS_OBJECT_PATH",
+    "DBUS_POPUP_BUS_NAME",
     "DEFAULT_HOLD_MS",
     "DEFAULT_LANGUAGE",
+    "EXTENSION_UUID",
     "GSETTINGS_SCHEMA_ID",
     "KEY_ESCAPE",
     "KEY_LEFT",
