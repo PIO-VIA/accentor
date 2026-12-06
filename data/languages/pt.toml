@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Portuguese accent variants pack for Accentor.
+
+[meta]
+code = "pt"
+name = "Português"
+
+[variants]
+a = ["á", "à", "â", "ã"]
+e = ["é", "ê"]
+i = ["í"]
+o = ["ó", "ô", "õ"]
+u = ["ú"]
+c = ["ç"]
+
+[uppercase_overrides]

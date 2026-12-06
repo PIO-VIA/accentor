@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# German accent variants pack for Accentor.
+
+[meta]
+code = "de"
+name = "Deutsch"
+
+[variants]
+a = ["ä"]
+o = ["ö"]
+u = ["ü"]
+s = ["ß"]
+
+[uppercase_overrides]
+"ß" = "ẞ"

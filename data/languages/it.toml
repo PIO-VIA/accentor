@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Italian accent variants pack for Accentor.
+
+[meta]
+code = "it"
+name = "Italiano"
+
+[variants]
+a = ["à"]
+e = ["è", "é"]
+i = ["ì", "î"]
+o = ["ò", "ó"]
+u = ["ù"]
+
+[uppercase_overrides]
