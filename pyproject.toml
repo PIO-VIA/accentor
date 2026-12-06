@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "accentor"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Hold-key accented character input method for Linux / GNOME / Wayland"
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -15,7 +15,7 @@ requires-python = ">=3.11"
 authors = [{ name = "PIO" }]
 keywords = ["ibus", "gnome", "wayland", "input-method", "accents", "diacritics", "linux"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Environment :: X11 Applications :: Gnome",
     "Intended Audience :: End Users/Desktop",
     "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
