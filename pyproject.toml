@@ -31,6 +31,9 @@ classifiers = [
 # Runtime stays stdlib-only for the core; the IBus engine adapter uses system PyGObject (python3-gi).
 dependencies = []
 
+[project.scripts]
+accentor-setup = "accentor.cli:main"
+
 [project.optional-dependencies]
 dev = [
     "hypothesis>=6.100",
@@ -74,6 +77,8 @@ select = [
 "tests/**/*.py" = ["S101"]
 # CLI benchmark and utility scripts intentionally write measurements to stdout (T201).
 "scripts/**/*.py" = ["T201"]
+# End-user setup CLI intentionally writes status and guidance messages to stdout (T201).
+"src/accentor/cli.py" = ["T201"]
 
 [tool.mypy]
 python_version = "3.11"

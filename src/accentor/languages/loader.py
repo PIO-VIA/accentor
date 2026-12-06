@@ -205,10 +205,13 @@ def load_language_pack(path: Path) -> TomlLanguagePack:
 
 
 def default_languages_dir() -> Path:
-    """Return the bundled ``languages`` directory (source tree or installed ``/usr/share``)."""
+    """Return the bundled ``languages`` directory (source tree, user share, or ``/usr/share``)."""
     repo_dir = Path(__file__).resolve().parents[3] / "data" / "languages"
     if repo_dir.is_dir():
         return repo_dir
+    user_share = Path.home() / ".local" / "share" / APP_NAME / "languages"
+    if user_share.is_dir():
+        return user_share
     return Path("/usr/share") / APP_NAME / "languages"
 
 
