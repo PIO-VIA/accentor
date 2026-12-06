@@ -25,3 +25,4 @@ This directory records all structural decisions for `accent-hold`. Decisions 000
 | [0019](0019-typed-immutable-core-actions.md) | Typed immutable dataclasses for core actions | Accepted |
 | [0020](0020-private-log-and-ibus-install.md) | User-private log path and IBus component installation | Accepted |
 | [0021](0021-keep-python-engine-phase-3.md) | Retain Python engine after Phase 3 live measurements | Accepted |
+| [0022](0022-gnome-shell-50-popup-protocol.md) | GNOME Shell 50 popup D-Bus contract, positioning, and St CSS | Accepted |

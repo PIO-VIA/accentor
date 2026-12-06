@@ -6,10 +6,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from scripts.install import append_input_source, render_component_xml
+from scripts.install import append_input_source, install_extension, render_component_xml
 from scripts.uninstall import remove_input_source
 
-from accent_hold.constants import APP_NAME, DBUS_BUS_NAME
+from accent_hold.constants import APP_NAME, DBUS_BUS_NAME, DBUS_INTERFACE
 
 
 def test_render_component_xml_substitutes_all_placeholders() -> None:
@@ -39,6 +39,23 @@ def test_append_and_remove_input_source_preserves_existing_layouts() -> None:
     assert append_input_source(added) == added
     # Exact clean removal restores original list.
     assert remove_input_source(added) == original
+
+
+def test_install_extension_bundles_shared_dbus_xml(tmp_path: Path) -> None:
+    """Extension installer copies all GJS modules, CSS, metadata, and shared D-Bus XML."""
+    root = Path(__file__).resolve().parents[2]
+    dest = tmp_path / "ext"
+    install_extension(root, dest, dry_run=False)
+
+    for filename in (
+        "metadata.json",
+        "extension.js",
+        "popup.js",
+        "positioning.js",
+        "stylesheet.css",
+    ):
+        assert (dest / filename).is_file()
+    assert (dest / "dbus" / f"{DBUS_INTERFACE}.xml").is_file()
 
 
 def test_invalid_gsettings_format_raises_value_error() -> None:

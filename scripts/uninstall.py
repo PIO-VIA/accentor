@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from accent_hold.constants import APP_NAME
+from accent_hold.constants import APP_NAME, EXTENSION_UUID
 
 SYSTEM_IBUS_COMPONENT_XML = Path("/usr/share/ibus/component") / f"{APP_NAME}.xml"
 GSETTINGS_SCHEMA = "org.gnome.desktop.input-sources"
@@ -121,13 +121,30 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("  (not present)")
 
-    # 3. Remove user-space launcher, XML copy, and .pth link.
+    # 3. Disable and remove user-space GNOME Shell extension if installed.
+    ext_dir = Path.home() / ".local" / "share" / "gnome-shell" / "extensions" / EXTENSION_UUID
+    gnome_ext_bin = shutil.which("gnome-extensions")
+    print(f"[3/4] Remove user-space GNOME Shell extension: {ext_dir}")
+    if ext_dir.exists():
+        if gnome_ext_bin is not None:
+            print(f"$ {gnome_ext_bin} disable {EXTENSION_UUID}")
+            if not args.dry_run:
+                subprocess.run(  # noqa: S603 - fixed local gnome-extensions disable command
+                    [gnome_ext_bin, "disable", EXTENSION_UUID],
+                    check=False,
+                )
+        if not args.dry_run:
+            shutil.rmtree(ext_dir)
+    else:
+        print("  (not present)")
+
+    # 4. Remove user-space launcher, XML copy, and .pth link.
     user_files = (
         Path.home() / ".local" / "libexec" / f"ibus-engine-{APP_NAME}",
         Path.home() / ".local" / "share" / APP_NAME / f"{APP_NAME}.xml",
         _system_user_site_packages() / f"{APP_NAME}.pth",
     )
-    print("[3/3] Remove user-space launcher and .pth link")
+    print("[4/4] Remove user-space launcher and .pth link")
     for path in user_files:
         if path.exists():
             print(f"  rm {path}")

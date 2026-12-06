@@ -20,12 +20,19 @@ import sys
 from pathlib import Path
 
 from accent_hold import __version__
-from accent_hold.constants import APP_NAME, DBUS_BUS_NAME
+from accent_hold.constants import APP_NAME, DBUS_BUS_NAME, DBUS_INTERFACE, EXTENSION_UUID
 
 SYSTEM_IBUS_COMPONENT_DIR = Path("/usr/share/ibus/component")
 GSETTINGS_SCHEMA = "org.gnome.desktop.input-sources"
 GSETTINGS_KEY = "sources"
 IBUS_SOURCE_ENTRY = ("ibus", APP_NAME)
+EXTENSION_FILES = (
+    "metadata.json",
+    "extension.js",
+    "popup.js",
+    "positioning.js",
+    "stylesheet.css",
+)
 
 
 def repo_root() -> Path:
@@ -98,9 +105,36 @@ def _system_user_site_packages() -> Path:
     return Path(out)
 
 
+def user_extension_dir() -> Path:
+    """Return the user-space GNOME Shell extension directory."""
+    return Path.home() / ".local" / "share" / "gnome-shell" / "extensions" / EXTENSION_UUID
+
+
+def install_extension(root: Path, dest_dir: Path, *, dry_run: bool) -> None:
+    """Copy extension files and the shared D-Bus XML into the user's GNOME Shell extensions dir."""
+    print(f"[ext] Install GNOME Shell extension to {dest_dir}")
+    src_ext = root / "extension"
+    dbus_xml_src = root / "data" / "dbus" / f"{DBUS_INTERFACE}.xml"
+    dbus_xml_dst = dest_dir / "dbus" / f"{DBUS_INTERFACE}.xml"
+
+    if dry_run:
+        for name in EXTENSION_FILES:
+            print(f"  copy {src_ext / name} -> {dest_dir / name}")
+        print(f"  copy {dbus_xml_src} -> {dbus_xml_dst}")
+        return
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    for name in EXTENSION_FILES:
+        shutil.copy2(src_ext / name, dest_dir / name)
+    dbus_xml_dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(dbus_xml_src, dbus_xml_dst)
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Install accent-hold IBus engine cleanly and reversibly."""
-    parser = argparse.ArgumentParser(description="Install the accent-hold IBus engine.")
+    """Install accent-hold IBus engine and/or GNOME Shell extension cleanly and reversibly."""
+    parser = argparse.ArgumentParser(
+        description="Install the accent-hold IBus engine and GNOME Shell extension."
+    )
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -111,9 +145,22 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Do not modify org.gnome.desktop.input-sources.",
     )
+    parser.add_argument(
+        "--extension-only",
+        action="store_true",
+        help="Install only the user-space GNOME Shell extension (no sudo, no gsettings change).",
+    )
     args = parser.parse_args(argv)
 
     root = repo_root()
+    ext_dir = user_extension_dir()
+    install_extension(root, ext_dir, dry_run=args.dry_run)
+    if args.extension_only:
+        print(
+            "Extension files installed. Test in a nested shell first (gnome-shell --devkit), "
+            f"then enable with: gnome-extensions enable {EXTENSION_UUID}"
+        )
+        return 0
     local_libexec = Path.home() / ".local" / "libexec"
     launcher_path = local_libexec / f"ibus-engine-{APP_NAME}"
     user_xml_dir = Path.home() / ".local" / "share" / APP_NAME
