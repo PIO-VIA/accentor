@@ -13,5 +13,5 @@ License `accent-hold` under **GNU General Public License v3.0 or later** (`GPL-3
 
 ## Consequences
 
-- Compatible with `extensions.gnome.org` guidelines (🧪 final verification of EGO review rules to be performed in Phase 4).
+- Compatible with `extensions.gnome.org` guidelines (pure ES modules, no obfuscation, no subprocesses, complete `disable()` cleanup).
 - Confirmed by PIO as the project license.

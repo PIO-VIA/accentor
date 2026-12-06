@@ -2,60 +2,54 @@
 
 Hold-key accented character input method for **Linux / GNOME / Wayland**.
 
-Hold a key such as `e` to bring up a popup of accented variants (`é è ê ë`) anchored near the text cursor, then pick one with a number key (`1`–`9`), arrow keys + `Enter`, or a mouse click — bringing macOS-style accent entry to QWERTY keyboards on Linux.
+Hold a key such as `e` to bring up a popup of accented variants (`é è ê ë`) anchored near the text cursor, then pick one with a number key (`1`–`9`), arrow keys + `Enter`, or a mouse click — bringing macOS-style accent entry to QWERTY (or any) keyboards on Linux.
 
-> **Status**: `0.1.0` release candidate — core engine, French & Spanish packs, user packs, IBus adapter with native fallback, GNOME Shell 50 extension, libadwaita preferences, and `.deb`/`.zip` packaging implemented and verified in CI. Full multi-app manual checklist ongoing.
+## Features (`v0.2.0`)
 
-## Features (`0.1.0`)
-
-- **macOS-style press-and-hold** on keys with variants (French `fr.toml` and Spanish `es.toml` included; add or override languages via TOML files in `~/.config/accentor/languages/` without touching code).
+- **macOS-style press-and-hold** on keys with variants:
+  - **5 built-in languages**: French (`fr`), Spanish (`es`), German (`de`, with `ß` → `ẞ`), Italian (`it`), and Portuguese (`pt`).
+  - **Standalone GTK4 / libadwaita Language Manager** (`Accentor` in GNOME Applications, `accentor-prefs`, or GNOME Settings → Keyboard → Input Sources → `⋮` → *Preferences*): switch languages live without restarting, preview every key's variants, create new custom language packs in the GUI, or import/delete `.toml` packs in `~/.config/accentor/languages/`.
 - **Zero disruption to normal typing**: short taps commit immediately, overlapping fast keystrokes are preserved, and `Ctrl`/`Alt`/`Super` shortcuts are never intercepted.
 - **Native GNOME / Wayland architecture**:
-  - **IBus engine** (Python 3.11+ + system PyGObject; measured at `17.0 MiB Pss` and `0.44 ms` live p99 latency) acting as the single source of truth for key handling and text commit.
+  - **IBus engine** (Python 3.11+ + system PyGObject; verified at **`17.0 MiB Pss`** and **`0.44 ms` live p99 latency**) acting as the single source of truth for key handling and text commit.
   - **GNOME Shell 50 extension** (GJS) rendering a light/dark theme-aware popup anchored to the cursor rectangle, with top-edge flipping, multi-monitor clamping, HiDPI scaling, and disableable animations.
-  - **Mandatory fallback**: if the GNOME Shell extension is disabled or incompatible after a GNOME upgrade, the engine automatically switches back to IBus's native candidate window (`IBus.LookupTable`).
-- **Live configuration**: GSettings (`io.github.pio_via.Accentor`) + libadwaita preferences window (`gnome-extensions prefs accentor@pio-via.github.io`) for hold threshold, language, theme (`auto` / `light` / `dark`), and animations — applied immediately without restarting.
+  - **Automatic fallback**: if the GNOME Shell extension is disabled or unavailable, Accentor automatically falls back to IBus's native candidate window (`IBus.LookupTable`).
+- **Live GSettings configuration**: hold threshold (`50–2000 ms`), active language, theme (`Follow System` / `Light` / `Dark`), and animations apply immediately without restarting.
 - **Privacy by design**: typed characters are **never** logged, printed, or transmitted over any network (enforced by automated non-leak tests and `0600` timing-only logs).
-- **Open/Closed extensibility**: add a new language via a TOML file, or plug in custom `Ranker` and `PopupPresenter` implementations without modifying `HoldCore`.
+- **Open/Closed extensibility**: add languages via TOML files or plug in custom `Ranker` / `PopupPresenter` implementations without modifying `HoldCore`.
 
 ## Prerequisites
 
 - Linux with **GNOME** (Wayland) — developed and verified on **Ubuntu 26.04 LTS / GNOME Shell 50.1 / IBus 1.5.34**.
-- Python **≥ 3.11** (stdlib only for the core; system `python3-gi` and `gir1.2-ibus-1.0` for the IBus engine).
-- System packages on Ubuntu 26.04:
+- Python **≥ 3.11** (stdlib-only core; system `python3-gi` + `gir1.2-ibus-1.0` for the engine; `gir1.2-gtk-4.0` + `gir1.2-adw-1` for the standalone Language Manager GUI).
+- System packages on Ubuntu / Debian:
 
 ```bash
-sudo apt install ibus python3-gi gir1.2-ibus-1.0 gjs libglib2.0-bin
+sudo apt install ibus python3-gi gir1.2-ibus-1.0 gjs libglib2.0-bin gir1.2-gtk-4.0 gir1.2-adw-1
 ```
 
 ## Installation
 
 ### Option 1 — Ubuntu / Debian (Recommended, All-in-One `.deb`)
 
-Download `accentor_<version>_all.deb` from the [GitHub Releases](https://github.com/PIO-VIA/accentor/releases) page (or build it locally with `make dist`), then run:
+Download `accentor_0.2.0_all.deb` from [GitHub Releases](https://github.com/PIO-VIA/accentor/releases) (or build locally with `make dist`):
+
+**100% Graphical (no terminal required)**:
+1. Double-click `accentor_0.2.0_all.deb` to install it via Ubuntu App Center / Software.
+2. Log out and log back in once (required on GNOME Wayland so IBus and GNOME Shell load the new files).
+3. Open **Settings → Keyboard → Input Sources → `+ Add Input Source` → French → Accentor**.
+4. Enable **Accentor** in the **Extensions** app for the styled popup (otherwise the native IBus popup works automatically), and open **Accentor** from your Applications menu (or `⋮` → *Preferences* next to Accentor in Keyboard Settings) to pick any language.
+
+**Or via Terminal (2 commands)**:
 
 ```bash
-sudo apt install ./accentor_0.1.0_all.deb
+sudo apt install ./accentor_0.2.0_all.deb
 accentor-setup enable
 ```
 
-The `.deb` package installs the IBus engine, language packs, GSettings schema, the `accentor-setup` command, **and** the GNOME Shell 50 extension in one step.
+> **GNOME Wayland note**: after the first install, **log out and log back in once** so GNOME Shell discovers the new extension, then run `gnome-extensions enable accentor@pio-via.github.io`. Even before logging out, Accentor works immediately with IBus's native fallback popup.
 
-> **Important on GNOME Wayland**: after the first install, **log out and log back in once** so GNOME Shell loads the new extension, then run `gnome-extensions enable accentor@pio-via.github.io`. (Even before logging out, Accentor already works immediately with IBus's native fallback popup!)
-
-Switch to **Accentor** (`é`) with `Super+Space`, and open preferences anytime with:
-
-```bash
-gnome-extensions prefs accentor@pio-via.github.io
-```
-
-Check your installation status at any time:
-
-```bash
-accentor-setup status
-```
-
-To uninstall cleanly:
+Check installation status anytime with `accentor-setup status`, or uninstall cleanly with:
 
 ```bash
 accentor-setup disable
@@ -64,34 +58,29 @@ sudo apt remove accentor
 
 ### Option 2 — Any Linux / GNOME Distribution (Fedora, Arch, openSUSE, Ubuntu…)
 
-Download and extract `accentor-<version>-linux.tar.gz` from GitHub Releases (no `git`, `pip`, or `venv` required):
+Download and extract `accentor-0.2.0-linux.tar.gz` from [GitHub Releases](https://github.com/PIO-VIA/accentor/releases) (no `git`, `pip`, or `venv` required):
 
 ```bash
-tar -xzf accentor-0.1.0-linux.tar.gz
-cd accentor-0.1.0
+tar -xzf accentor-0.2.0-linux.tar.gz
+cd accentor-0.2.0
 ./install.sh
 ```
 
-`install.sh` checks your system prerequisites (showing the exact `apt` / `dnf` / `pacman` command if anything is missing), installs a standalone copy into `~/.local/`, compiles GSettings, registers the IBus component, and safely enables Accentor.
+`install.sh` checks prerequisites (printing the exact `apt` / `dnf` / `pacman` command if anything is missing), installs a standalone copy into `~/.local/`, compiles GSettings, registers the IBus component and desktop entry, and runs `accentor-setup enable`. To revert completely, run `./uninstall.sh`.
 
-To revert completely:
+### Option 3 — GNOME Shell Extension Bundle
 
-```bash
-./uninstall.sh
-```
-
-### Option 3 — GNOME Shell Extension Standalone (extensions.gnome.org)
-
-If you installed only the engine or want to install the extension bundle manually:
+Install or update only the GNOME Shell extension archive:
 
 ```bash
-gnome-extensions install --force accentor@pio-via.github.io-0.1.0.shell-extension.zip
+gnome-extensions install --force accentor@pio-via.github.io-0.2.0.shell-extension.zip
 ```
 
 ### Option 4 — From Source (Developers)
 
 ```bash
 make venv
+npm install
 make check
 make install
 ```
@@ -100,59 +89,56 @@ Available targets (`make help`):
 
 - `make lint` / `make lint-js` — run `ruff` and `eslint`
 - `make typecheck` — run `mypy --strict`
-- `make test` / `make test-js` — run Python `pytest` and Node.js extension geometry tests
+- `make test` / `make test-js` — run Python `pytest` (106 tests) and Node.js extension geometry tests (7 tests)
 - `make cov` — run `pytest` with branch coverage report
 - `make check` — run all Python and JS checks
 - `make dist` — build `.deb`, `extensions.gnome.org` `.zip`, universal `.tar.gz`, and `SHA256SUMS.txt` into `dist/`
-- `make install` / `make install-extension` / `make uninstall` — install or cleanly revert dev build
+- `make install` / `make install-extension` / `make uninstall` — install or cleanly revert a dev build
 
-## Custom Language Packs
+## Managing Languages & Custom Packs
 
-Drop any `.toml` file into `~/.config/accentor/languages/` (following `data/languages/fr.toml` or `data/languages/es.toml`) to add a new language or override a bundled one — no code changes required.
+Open the **Accentor** Language Manager from your Applications menu, from **Settings → Keyboard → Input Sources → `⋮` → Preferences**, or via `accentor-prefs`.
+
+You can also drop any valid `.toml` file into `~/.config/accentor/languages/` (following `data/languages/fr.toml` or `data/languages/de.toml`) to add a new language or override a built-in pack without modifying any code.
 
 ## Emergency Recovery Procedure
 
-An input method engine sits directly in the keyboard path. Although `accentor` is designed to **fail open** (catching internal errors, resetting state, and passing keys through to the application), keep these recovery commands handy if something ever goes wrong:
+An input method engine sits directly in the keyboard path. Although Accentor is designed to **fail open** (catching internal errors, resetting state, and passing keys through to the application), keep these recovery commands handy if something ever goes wrong:
 
 1. **Switch back immediately** to your standard keyboard layout with `Super+Space` (or via the GNOME top bar input indicator).
-2. **Remove `accentor` from GNOME input sources** from a terminal (or TTY via `Ctrl+Alt+F3`):
+2. **Disable Accentor safely** (restores your backed-up input sources):
 
 ```bash
-# Inspect your current input sources
+accentor-setup disable
+```
+
+3. **Manual fallback from a terminal or TTY (`Ctrl+Alt+F3`)**:
+
+```bash
 gsettings get org.gnome.desktop.input-sources sources
-
-# Example: restore a single US QWERTY layout (adjust to match your layout!)
 gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us')]"
-
-# Restart IBus
+gnome-extensions disable accentor@pio-via.github.io
 ibus restart
 ```
 
-3. **Disable the GNOME Shell extension** (once installed in Phase 4):
-
-```bash
-gnome-extensions disable accentor@pio-via.github.io
-```
-
-4. **Full revert**: run `make uninstall` (implemented in Phase 2) to restore your saved `input-sources` backup and remove installed files.
-
 ## Known Limitations
 
-- Target environment is **GNOME 50 on Wayland** (IBus + GNOME Shell extension). Other desktops (such as KDE Plasma via fcitx5) are out of scope for `0.1.0` but supported structurally by the portable pure-Python core (`HoldCore`).
-- Some applications (notably certain Electron or legacy XWayland apps) may report missing or inaccurate cursor rectangles to IBus; Accentor falls back to centering the popup cleanly inside the focused window (or active monitor).
-- `ibus-daemon` on Ubuntu 26.04 reads component descriptors from `/usr/share/ibus/component/`, so installing the IBus XML requires `sudo` (or installing the `.deb` package); the GNOME Shell extension itself installs purely in user space (`~/.local/share/gnome-shell/extensions/`).
+- Verified on **GNOME 50 on Wayland** (Ubuntu 26.04 LTS). Other desktops (such as KDE Plasma via fcitx5) are not yet packaged, though the pure-Python `HoldCore` is structurally portable.
+- Applications that omit or report invalid cursor rectangles to IBus (notably some Electron or XWayland apps) fall back to centering the popup cleanly inside the focused window or active monitor.
+- `ibus-daemon` reads component descriptors from `/usr/share/ibus/component/`, so registering the IBus XML requires `sudo` (or installing the `.deb` package).
 - Only one IBus input engine can be active at a time (`Super+Space` switches between Accentor and other layouts/engines).
-- Context-aware / frequency-based variant ranking and per-application exclusion lists are planned for future releases after `0.1.0`.
+- Context-aware / frequency-based variant ranking and per-application exclusion lists are planned for future `1.x`/`2.x` releases.
 
 ## Architecture & Documentation
 
 - [Architecture overview](docs/architecture.md)
 - [Architecture Decision Records (ADRs)](docs/decisions/README.md)
-- [Performance budgets and measurements](docs/performance.md)
+- [Performance budgets and live measurements](docs/performance.md)
 - [Manual testing checklist](docs/manual-testing.md)
+- [Project reference (FR)](docs/PROJECT.md)
 - [Contributing guide](CONTRIBUTING.md)
 - [Security & privacy policy](SECURITY.md)
 
 ## License
 
-`accentor` is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). See [LICENSE](LICENSE) for the full text.
+Accentor is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). See [LICENSE](LICENSE) for the full text.

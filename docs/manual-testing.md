@@ -27,13 +27,14 @@ For each application above, verify every scenario below and mark its result (`PA
 | 9 | Shortcuts (`Ctrl+C`, `Ctrl+V`, `Alt+Tab`, `Super`) | Never intercepted; pending base letter committed first if any | [ ] | [ ] | [ ] | [ ] | [ ] |
 | 10 | Focus change while pending or popup open | Popup hides cleanly, no orphan popup or stuck preedit | [ ] | [ ] | [ ] | [ ] | [ ] |
 | 11 | Extension disabled (fallback check) | Native `IBus.LookupTable` appears and works identically | [ ] | [ ] | [ ] | [ ] | [ ] |
-| 12 | Popup positioning near screen edges / multi-monitor (Phase 4+) | Popup flips cleanly inside screen bounds; fallback position if cursor rect missing | [ ] | [ ] | [ ] | [ ] | [ ] |
+| 12 | Popup positioning near screen edges / multi-monitor | Popup flips cleanly inside screen bounds; fallback position if cursor rect missing | [ ] | [ ] | [ ] | [ ] | [ ] |
+| 13 | Language Manager GUI (`accentor-prefs` / Settings `⋮` → Preferences) | Switching language (`fr` → `es`/`de`), hold threshold, theme, and animations apply live without restart | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ## Test Runs Log
 
-### 2026-12-06 — Phase 2 (IBus Engine + `NativePresenter` Fallback)
+### 2026-12-06 — IBus Engine + `NativePresenter` Fallback
 
 - **Tester**: PIO on Ubuntu 26.04 LTS / GNOME Shell 50.1 (Wayland) / IBus `1.5.34-rc2`
 - **Application**: GTK text editor (real Wayland session)
-- **Result**: **PASS** — installed via `make install`, switched via `Super+Space`, short tap, hold popup (`IBus.LookupTable`), variant selection, and normal typing verified smoothly; `735` live key events logged with `0` `fail_open` errors and `0` typed characters in `~/.local/state/accentor/engine.log`.
-- **Remaining applications** (Firefox, Electron, Terminal, GNOME Shell search): scheduled for full cross-app sweep in Phase 4 / Phase 6.
+- **Result**: **PASS** — short tap, hold popup (`IBus.LookupTable`), variant selection, and normal typing verified smoothly; `735` live key events logged with `0` `fail_open` errors and `0` typed characters in `~/.local/state/accentor/engine.log`.
+- **Pending manual sweeps**: GNOME Shell 50 popup extension, GTK4/Adw Language Manager GUI, Firefox, Electron, Terminal, and GNOME Shell search entry.
