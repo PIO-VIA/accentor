@@ -35,11 +35,11 @@ cov: ## Run test suite with branch coverage report
 
 check: lint typecheck cov ## Run all quality checks (lint, typecheck, tests with coverage)
 
-install: ## Install IBus engine and/or GNOME extension (implemented in Phase 2+)
-	@echo "Install target will be implemented in Phase 2 (IBus engine) and Phase 4 (GNOME Shell extension)."
+install: ## Install IBus engine reversibly (backs up GNOME input-sources; requires sudo for XML)
+	$(PYTHON) scripts/install.py
 
-uninstall: ## Uninstall IBus engine and restore user configuration (implemented in Phase 2+)
-	@echo "Uninstall target will be implemented in Phase 2 (IBus engine) and Phase 4 (GNOME Shell extension)."
+uninstall: ## Uninstall IBus engine and restore backed-up GNOME input-sources
+	$(PYTHON) scripts/uninstall.py
 
 clean: ## Remove build, test, and cache artifacts
 	rm -rf build dist *.egg-info .pytest_cache .mypy_cache .ruff_cache .hypothesis .coverage htmlcov coverage.xml

@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Reversible installer for the accent-hold IBus engine.
+
+Installs user-space launcher & editable .pth link under ~/.local/, renders the IBus
+component XML, optionally installs it into /usr/share/ibus/component/ (required by
+ibus-daemon on Ubuntu 26.04), backs up GNOME input-sources, and appends ('ibus', 'accent-hold')
+without overwriting existing sources.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import os
+import shutil
+import site
+import subprocess
+import sys
+from pathlib import Path
+
+from accent_hold import __version__
+from accent_hold.constants import APP_NAME, DBUS_BUS_NAME
+
+SYSTEM_IBUS_COMPONENT_DIR = Path("/usr/share/ibus/component")
+GSETTINGS_SCHEMA = "org.gnome.desktop.input-sources"
+GSETTINGS_KEY = "sources"
+IBUS_SOURCE_ENTRY = ("ibus", APP_NAME)
+
+
+def repo_root() -> Path:
+    """Return the repository root directory."""
+    return Path(__file__).resolve().parents[1]
+
+
+def backup_path() -> Path:
+    """Return the user-private path storing the original GNOME input-sources list."""
+    state_home = os.environ.get("XDG_STATE_HOME")
+    base = Path(state_home) if state_home else Path.home() / ".local" / "state"
+    return base / APP_NAME / "input-sources.backup"
+
+
+def render_component_xml(template: str, *, exec_path: Path) -> str:
+    """Substitute placeholders in ``data/ibus/accent-hold.xml.in``."""
+    return (
+        template.replace("@DBUS_BUS_NAME@", DBUS_BUS_NAME)
+        .replace("@APP_NAME@", APP_NAME)
+        .replace("@EXEC_PATH@", str(exec_path))
+        .replace("@VERSION@", __version__)
+    )
+
+
+def append_input_source(raw_gsettings: str) -> str:
+    """Append ``('ibus', 'accent-hold')`` to a GSettings sources string without overwriting."""
+    parsed = ast.literal_eval(raw_gsettings.strip())
+    if not isinstance(parsed, list):
+        msg = f"Unexpected gsettings sources format: {raw_gsettings!r}"
+        raise ValueError(msg)
+    sources: list[tuple[str, str]] = [
+        (str(kind), str(name)) for kind, name in parsed if isinstance(kind, str)
+    ]
+    if IBUS_SOURCE_ENTRY not in sources:
+        sources.append(IBUS_SOURCE_ENTRY)
+    return repr(sources)
+
+
+def _which(binary: str) -> str:
+    resolved = shutil.which(binary)
+    if resolved is None:
+        msg = f"Required system command not found in PATH: {binary}"
+        raise FileNotFoundError(msg)
+    return resolved
+
+
+def _run(cmd: list[str], *, dry_run: bool) -> str:
+    print(f"$ {' '.join(cmd)}")
+    if dry_run:
+        return ""
+    result = subprocess.run(  # noqa: S603 - fixed local system tool arguments, shell=False
+        cmd,
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    return result.stdout.strip()
+
+
+def _system_user_site_packages() -> Path:
+    """Query system /usr/bin/python3 for its user site-packages directory."""
+    if sys.executable == "/usr/bin/python3":
+        return Path(site.getusersitepackages())
+    out = subprocess.run(
+        ["/usr/bin/python3", "-c", "import site; print(site.getusersitepackages())"],
+        check=True,
+        text=True,
+        capture_output=True,
+    ).stdout.strip()
+    return Path(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Install accent-hold IBus engine cleanly and reversibly."""
+    parser = argparse.ArgumentParser(description="Install the accent-hold IBus engine.")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print actions without modifying files or system configuration.",
+    )
+    parser.add_argument(
+        "--skip-gsettings",
+        action="store_true",
+        help="Do not modify org.gnome.desktop.input-sources.",
+    )
+    args = parser.parse_args(argv)
+
+    root = repo_root()
+    local_libexec = Path.home() / ".local" / "libexec"
+    launcher_path = local_libexec / f"ibus-engine-{APP_NAME}"
+    user_xml_dir = Path.home() / ".local" / "share" / APP_NAME
+    user_xml_path = user_xml_dir / f"{APP_NAME}.xml"
+    system_xml_path = SYSTEM_IBUS_COMPONENT_DIR / f"{APP_NAME}.xml"
+    user_site = _system_user_site_packages()
+    pth_path = user_site / f"{APP_NAME}.pth"
+
+    template = (root / "data" / "ibus" / f"{APP_NAME}.xml.in").read_text(encoding="utf-8")
+    rendered_xml = render_component_xml(template, exec_path=launcher_path)
+    launcher_script = (
+        "#!/bin/sh\n"
+        "# SPDX-License-Identifier: GPL-3.0-or-later\n"
+        'exec /usr/bin/python3 -m accent_hold.engine.main "$@"\n'
+    )
+
+    print(f"[1/4] Link src/ into system Python user site-packages: {pth_path}")
+    if not args.dry_run:
+        user_site.mkdir(parents=True, exist_ok=True)
+        pth_path.write_text(f"{root / 'src'}\n", encoding="utf-8")
+
+    print(f"[2/4] Write user launcher script: {launcher_path}")
+    if not args.dry_run:
+        local_libexec.mkdir(parents=True, exist_ok=True)
+        launcher_path.write_text(launcher_script, encoding="utf-8")
+        launcher_path.chmod(0o755)
+        user_xml_dir.mkdir(parents=True, exist_ok=True)
+        user_xml_path.write_text(rendered_xml, encoding="utf-8")
+
+    sudo_bin = _which("sudo")
+    ibus_bin = _which("ibus")
+    gsettings_bin = _which("gsettings")
+
+    print(f"[3/4] Install IBus component XML to {system_xml_path} (requires sudo)")
+    _run(
+        [sudo_bin, "install", "-Dm644", str(user_xml_path), str(system_xml_path)],
+        dry_run=args.dry_run,
+    )
+    _run([ibus_bin, "write-cache"], dry_run=args.dry_run)
+    _run([ibus_bin, "restart"], dry_run=args.dry_run)
+
+    if not args.skip_gsettings:
+        print(f"[4/4] Back up and append {IBUS_SOURCE_ENTRY} to {GSETTINGS_SCHEMA} {GSETTINGS_KEY}")
+        current = subprocess.run(  # noqa: S603 - fixed gsettings read command, shell=False
+            [gsettings_bin, "get", GSETTINGS_SCHEMA, GSETTINGS_KEY],
+            check=True,
+            text=True,
+            capture_output=True,
+        ).stdout.strip()
+        updated = append_input_source(current)
+        bkp = backup_path()
+        print(f"  Current sources : {current}")
+        print(f"  Updated sources : {updated}")
+        print(f"  Backup path     : {bkp}")
+        if not args.dry_run:
+            bkp.parent.mkdir(parents=True, exist_ok=True)
+            bkp.parent.chmod(0o700)
+            if not bkp.exists():
+                bkp.write_text(current + "\n", encoding="utf-8")
+                bkp.chmod(0o600)
+            if updated != current:
+                _run(
+                    [gsettings_bin, "set", GSETTINGS_SCHEMA, GSETTINGS_KEY, updated], dry_run=False
+                )
+
+    print("Done. Switch input source with Super+Space to select 'Accent Hold'.")
+    print("To revert everything cleanly, run: make uninstall")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -15,3 +15,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pure-Python core (`HoldCore` state machine, immutable typed actions, `HoldConfig`, `RankContext`, `CursorRect`, `LanguageProvider`/`Ranker`/`PopupPresenter` protocols, centralized `constants.py`).
 - Strict TOML language pack loader with single-code-point uppercase validation (`ß` trap) and bundled French language pack (`data/languages/fr.toml`).
 - `StaticRanker`, unit tests, Hypothesis property tests proving all 6 state-machine invariants (100% branch coverage), and reproducible core benchmark (`scripts/measure.py`).
+- IBus engine adapter (`keymap`, `PrivacySafeLogger`, fail-open `EngineController`, `NativePresenter` fallback, PyGObject `AccentHoldEngine`, `main.py`), headless engine + privacy non-leak tests, IBus component XML template (`data/ibus/accent-hold.xml.in`), and reversible `scripts/install.py` / `scripts/uninstall.py` (`make install` / `make uninstall`).

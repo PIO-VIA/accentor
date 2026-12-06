@@ -23,3 +23,4 @@ This directory records all structural decisions for `accent-hold`. Decisions 000
 | [0017](0017-build-backend-hatchling.md) | Use `hatchling` as the PEP 621 build backend | Accepted |
 | [0018](0018-project-and-dbus-naming.md) | Project name, D-Bus identifiers, and confirmed budgets | Accepted |
 | [0019](0019-typed-immutable-core-actions.md) | Typed immutable dataclasses for core actions | Accepted |
+| [0020](0020-private-log-and-ibus-install.md) | User-private log path and IBus component installation | Accepted |
