@@ -4,8 +4,10 @@ Hold-key accented character input method for **Linux / GNOME / Wayland**.
 
 Hold a key such as `e` to bring up a popup of accented variants (`é è ê ë`) anchored near the text cursor, then pick one with a number key (`1`–`9`), arrow keys + `Enter`, or a mouse click — bringing macOS-style accent entry to QWERTY (or any) keyboards on Linux.
 
-## Features (`v0.2.0`)
+## Features (`v0.3.0`)
 
+- **Android-style Emoji Board** triggered by a configurable key (`Left Alt` hold by default, or `Right Alt / AltGr`, `Right Ctrl`, `Menu`, `F9`, `F12` in hold or tap mode):
+  - 8 categories with Recents, scrollable 8-column GNOME Shell grid, bilingual FR/EN live search, multi-emoji insertion, and automatic multi-page native `IBus.LookupTable` fallback.
 - **macOS-style press-and-hold** on keys with variants:
   - **5 built-in languages**: French (`fr`), Spanish (`es`), German (`de`, with `ß` → `ẞ`), Italian (`it`), and Portuguese (`pt`).
   - **Standalone GTK4 / libadwaita Language Manager** (`Accentor` in GNOME Applications, `accentor-prefs`, or GNOME Settings → Keyboard → Input Sources → `⋮` → *Preferences*): switch languages live without restarting, preview every key's variants, create new custom language packs in the GUI, or import/delete `.toml` packs in `~/.config/accentor/languages/`.
@@ -32,10 +34,10 @@ sudo apt install ibus python3-gi gir1.2-ibus-1.0 gjs libglib2.0-bin gir1.2-gtk-4
 
 ### Option 1 — Ubuntu / Debian (Recommended, All-in-One `.deb`)
 
-Download `accentor_0.2.0_all.deb` from [GitHub Releases](https://github.com/PIO-VIA/accentor/releases) (or build locally with `make dist`):
+Download `accentor_0.3.0_all.deb` from [GitHub Releases](https://github.com/PIO-VIA/accentor/releases) (or build locally with `make dist`):
 
 **100% Graphical (no terminal required)**:
-1. Double-click `accentor_0.2.0_all.deb` to install it via Ubuntu App Center / Software.
+1. Double-click `accentor_0.3.0_all.deb` to install it via Ubuntu App Center / Software.
 2. Log out and log back in once (required on GNOME Wayland so IBus and GNOME Shell load the new files).
 3. Open **Settings → Keyboard → Input Sources → `+ Add Input Source` → French → Accentor**.
 4. Enable **Accentor** in the **Extensions** app for the styled popup (otherwise the native IBus popup works automatically), and open **Accentor** from your Applications menu (or `⋮` → *Preferences* next to Accentor in Keyboard Settings) to pick any language.
@@ -43,7 +45,7 @@ Download `accentor_0.2.0_all.deb` from [GitHub Releases](https://github.com/PIO-
 **Or via Terminal (2 commands)**:
 
 ```bash
-sudo apt install ./accentor_0.2.0_all.deb
+sudo apt install ./accentor_0.3.0_all.deb
 accentor-setup enable
 ```
 
@@ -58,11 +60,11 @@ sudo apt remove accentor
 
 ### Option 2 — Any Linux / GNOME Distribution (Fedora, Arch, openSUSE, Ubuntu…)
 
-Download and extract `accentor-0.2.0-linux.tar.gz` from [GitHub Releases](https://github.com/PIO-VIA/accentor/releases) (no `git`, `pip`, or `venv` required):
+Download and extract `accentor-0.3.0-linux.tar.gz` from [GitHub Releases](https://github.com/PIO-VIA/accentor/releases) (no `git`, `pip`, or `venv` required):
 
 ```bash
-tar -xzf accentor-0.2.0-linux.tar.gz
-cd accentor-0.2.0
+tar -xzf accentor-0.3.0-linux.tar.gz
+cd accentor-0.3.0
 ./install.sh
 ```
 
@@ -73,7 +75,7 @@ cd accentor-0.2.0
 Install or update only the GNOME Shell extension archive:
 
 ```bash
-gnome-extensions install --force accentor@pio-via.github.io-0.2.0.shell-extension.zip
+gnome-extensions install --force accentor@pio-via.github.io-0.3.0.shell-extension.zip
 ```
 
 ### Option 4 — From Source (Developers)

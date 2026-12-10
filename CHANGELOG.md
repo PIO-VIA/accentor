@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
+### Added
+
+- **Android-style Emoji Board** anchored near the text cursor (`extension/emoji_popup.js`, `extension/emoji_data.js`):
+  - 8 curated categories (**Recents**, Smileys, Gestures, Symbols, Nature, Food, Activities, Objects) with bottom category tab bar, scrollable 8-column grid, dynamic session recents, and light/dark GNOME Adwaita theming.
+  - Bilingual **French + English live search** (type directly while the board is open, e.g. `coeur`, `feu`, `cafe`, `linux`, `heart`, `fire`) plus full keyboard (`← ↑ ↓ →`, `Tab`, `Enter`, `Escape`) and mouse navigation.
+  - **Multi-emoji insertion**: stays open after picking an emoji so you can insert several in a row; closes on `Escape`, toggling the trigger key, clicking `✕`, or focus loss.
+- **Configurable trigger key & mode** in GSettings (`emoji-enabled`, `emoji-key`, `emoji-trigger`), live-configurable from both the standalone GTK4/libadwaita **Accentor** Preferences app and GNOME Shell extension prefs:
+  - Choose trigger key: `Left Alt` (default), `Right Alt / AltGr`, `Right Ctrl`, `Menu Key`, `F9`, or `F12`.
+  - Choose trigger mode: **Hold Key** (default, preserves `Alt+Tab` / `Alt+F4` / `Ctrl+C` shortcuts) or **Tap Key**.
+- **Native IBus emoji fallback**: `NativePresenter` now provides a 7-page emoji picker via `IBus.LookupTable` whenever the GNOME Shell extension is disabled or unavailable.
+- Shared D-Bus interface bumped to `InterfaceVersion = 2` with `ShowEmoji`, `HideEmoji`, `EmojiKey`, `EmojiPicked`, and `EmojiClosed`.
+
+### Fixed
+
+- **GNOME Shell 50 compatibility**: removed deprecated `affectsInputRegion` option passed to `Main.layoutManager.addTopChrome()` in `extension/popup.js` and `extension/emoji_popup.js`, fixing extension initialization on GNOME Shell 50.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
