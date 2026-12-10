@@ -83,6 +83,8 @@ class _EngineApplication:
             on_available=AccentorEngine.set_external_presenter,
             on_unavailable=lambda: AccentorEngine.set_external_presenter(None),
             on_variant_clicked=AccentorEngine.dispatch_variant_clicked,
+            on_emoji_picked=AccentorEngine.dispatch_emoji_picked,
+            on_emoji_closed=AccentorEngine.dispatch_emoji_closed,
             logger=self._logger,
         )
         self._watcher.start()

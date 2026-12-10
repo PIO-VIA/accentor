@@ -8,11 +8,12 @@ import GLib from 'gi://GLib';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {EmojiPopup} from './emoji_popup.js';
 import {AccentPopup} from './popup.js';
 
 const DBUS_BUS_NAME = 'io.github.pio_via.Accentor.Popup';
 const DBUS_OBJECT_PATH = '/io/github/pio_via/Accentor/Popup';
-const DBUS_INTERFACE_VERSION = 1;
+const DBUS_INTERFACE_VERSION = 2;
 const DBUS_XML_FILENAME = 'io.github.pio_via.Accentor.Popup.xml';
 
 /**
@@ -42,6 +43,7 @@ export default class AccentorExtension extends Extension {
     constructor(metadata) {
         super(metadata);
         this._popup = null;
+        this._emojiPopup = null;
         this._dbusImpl = null;
         this._busOwnerId = 0;
         this._settings = null;
@@ -68,13 +70,34 @@ export default class AccentorExtension extends Extension {
             },
         });
 
+        this._emojiPopup = new EmojiPopup({
+            animationsEnabled,
+            themeMode,
+            onEmojiPicked: emoji => {
+                if (this._dbusImpl) {
+                    this._dbusImpl.emit_signal(
+                        'EmojiPicked',
+                        new GLib.Variant('(s)', [emoji])
+                    );
+                }
+            },
+            onClosed: () => {
+                if (this._dbusImpl)
+                    this._dbusImpl.emit_signal('EmojiClosed', null);
+            },
+        });
+
         if (this._settings) {
             this._settingsHandlers.push(
                 this._settings.connect('changed::animations', () => {
-                    this._popup?.setAnimationsEnabled(this._settings.get_boolean('animations'));
+                    const enabled = this._settings.get_boolean('animations');
+                    this._popup?.setAnimationsEnabled(enabled);
+                    this._emojiPopup?.setAnimationsEnabled(enabled);
                 }),
                 this._settings.connect('changed::theme', () => {
-                    this._popup?.setThemeMode(this._settings.get_string('theme'));
+                    const mode = this._settings.get_string('theme');
+                    this._popup?.setThemeMode(mode);
+                    this._emojiPopup?.setThemeMode(mode);
                 })
             );
         }
@@ -85,6 +108,7 @@ export default class AccentorExtension extends Extension {
             },
 
             Show: (variants, selected, x, y, w, h) => {
+                this._emojiPopup?.hide();
                 this._popup?.show(variants, selected, x, y, w, h);
             },
 
@@ -94,6 +118,19 @@ export default class AccentorExtension extends Extension {
 
             Hide: () => {
                 this._popup?.hide();
+            },
+
+            ShowEmoji: (x, y, w, h) => {
+                this._popup?.hide();
+                this._emojiPopup?.show(x, y, w, h);
+            },
+
+            HideEmoji: () => {
+                this._emojiPopup?.hide();
+            },
+
+            EmojiKey: (action, text) => {
+                this._emojiPopup?.handleKey(action, text);
             },
         };
 
@@ -139,6 +176,11 @@ export default class AccentorExtension extends Extension {
         if (this._popup) {
             this._popup.destroy();
             this._popup = null;
+        }
+
+        if (this._emojiPopup) {
+            this._emojiPopup.destroy();
+            this._emojiPopup = null;
         }
     }
 }

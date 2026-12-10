@@ -15,13 +15,14 @@ from accentor.core.actions import (
 )
 from accentor.core.config import CursorRect, HoldConfig, RankContext
 from accentor.core.hold import HoldCore, State
-from accentor.core.protocols import LanguageProvider, PopupPresenter, Ranker
+from accentor.core.protocols import EmojiPresenter, LanguageProvider, PopupPresenter, Ranker
 
 __all__ = [
     "Action",
     "Actions",
     "Commit",
     "CursorRect",
+    "EmojiPresenter",
     "Hide",
     "HoldConfig",
     "HoldCore",

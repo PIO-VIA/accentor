@@ -13,12 +13,17 @@ from typing import Any
 import gi
 
 from accentor.constants import (
+    DEFAULT_EMOJI_ENABLED,
+    DEFAULT_EMOJI_KEY,
+    DEFAULT_EMOJI_TRIGGER,
     DEFAULT_HOLD_MS,
     DEFAULT_LANGUAGE,
     EXTENSION_UUID,
     GSETTINGS_SCHEMA_ID,
     MAX_HOLD_MS,
     MIN_HOLD_MS,
+    VALID_EMOJI_KEYS,
+    VALID_EMOJI_TRIGGERS,
 )
 from accentor.core import HoldConfig, LanguageProvider
 from accentor.engine.logging_utils import PrivacySafeLogger
@@ -94,12 +99,26 @@ class GSettingsMonitor:
         """Read initial provider and HoldConfig from GSettings (or CLI/default fallback)."""
         hold_ms = self._fallback_hold_ms
         language = self._fallback_language
+        emoji_enabled = DEFAULT_EMOJI_ENABLED
+        emoji_trigger = DEFAULT_EMOJI_TRIGGER
+        emoji_key = DEFAULT_EMOJI_KEY
 
         if self._settings is not None:
             hold_ms = clamp_hold_ms(self._settings.get_int("hold-ms"))
             configured_lang = str(self._settings.get_string("language")).strip()
             if configured_lang:
                 language = configured_lang
+            schema = self._settings.props.settings_schema
+            if schema is not None and schema.has_key("emoji-enabled"):
+                emoji_enabled = bool(self._settings.get_boolean("emoji-enabled"))
+            if schema is not None and schema.has_key("emoji-trigger"):
+                raw_trigger = str(self._settings.get_string("emoji-trigger")).strip()
+                if raw_trigger in VALID_EMOJI_TRIGGERS:
+                    emoji_trigger = raw_trigger
+            if schema is not None and schema.has_key("emoji-key"):
+                raw_key = str(self._settings.get_string("emoji-key")).strip()
+                if raw_key in VALID_EMOJI_KEYS:
+                    emoji_key = raw_key
 
         try:
             provider = resolve_language_pack(language)
@@ -107,14 +126,25 @@ class GSettingsMonitor:
             self._logger.log_fail_open("gsettings_load_language", exc)
             provider = resolve_language_pack(self._fallback_language)
 
-        return provider, HoldConfig(hold_ms=hold_ms, language=provider.code)
+        return provider, HoldConfig(
+            hold_ms=hold_ms,
+            language=provider.code,
+            emoji_enabled=emoji_enabled,
+            emoji_trigger=emoji_trigger,
+            emoji_key=emoji_key,
+        )
 
     def start(self) -> None:
         """Subscribe to live GSettings key changes."""
         if self._settings is None or self._handler_ids:
             return
-        for key in ("changed::hold-ms", "changed::language"):
-            hid = int(self._settings.connect(key, self._on_setting_changed))
+        schema = self._settings.props.settings_schema
+        keys = ["hold-ms", "language"]
+        for optional_key in ("emoji-enabled", "emoji-trigger", "emoji-key"):
+            if schema is not None and schema.has_key(optional_key):
+                keys.append(optional_key)
+        for key in keys:
+            hid = int(self._settings.connect(f"changed::{key}", self._on_setting_changed))
             self._handler_ids.append(hid)
 
     def stop(self) -> None:

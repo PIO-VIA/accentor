@@ -167,6 +167,18 @@ class AccentorEngine(IBus.Engine):
         for instance in list(cls._instances):
             instance._controller.on_variant_clicked(index)
 
+    @classmethod
+    def dispatch_emoji_picked(cls, emoji: str) -> None:
+        """Route a D-Bus ``EmojiPicked`` signal to active engine instances."""
+        for instance in list(cls._instances):
+            instance._controller.on_emoji_picked(emoji)
+
+    @classmethod
+    def dispatch_emoji_closed(cls) -> None:
+        """Route a D-Bus ``EmojiClosed`` signal to active engine instances."""
+        for instance in list(cls._instances):
+            instance._controller.on_emoji_closed()
+
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         provider = self._shared_provider or _load_default_provider()
@@ -179,7 +191,8 @@ class AccentorEngine(IBus.Engine):
 
         core = HoldCore(language_provider=provider, ranker=ranker, config=config)
         text_sink = IBusTextSink(self)
-        self._native_presenter: PopupPresenter = NativePresenter(IBusLookupSink(self))
+        native_presenter = NativePresenter(IBusLookupSink(self))
+        self._native_presenter: PopupPresenter = native_presenter
         active_presenter = (
             self._external_presenter
             if self._external_presenter is not None
@@ -194,6 +207,7 @@ class AccentorEngine(IBus.Engine):
             scheduler=scheduler,
             logger=logger,
         )
+        native_presenter.set_emoji_picked_callback(self._controller.on_emoji_picked)
         self._instances.add(self)
 
     @property

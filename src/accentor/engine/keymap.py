@@ -27,15 +27,39 @@ MOD_RELEASE: Final[int] = 0x40000000
 SHORTCUT_MODIFIERS: Final[int] = (
     MOD_CONTROL | MOD_MOD1 | MOD_MOD4 | MOD_SUPER | MOD_HYPER | MOD_META
 )
+NON_ALT_SHORTCUT_MODIFIERS: Final[int] = MOD_CONTROL | MOD_MOD4 | MOD_SUPER | MOD_HYPER | MOD_META
 
 # Navigation / control keysyms verified against IBus.KEY_*.
+KEYVAL_BACKSPACE: Final[int] = 0xFF08
+KEYVAL_TAB: Final[int] = 0xFF09
 KEYVAL_RETURN: Final[int] = 0xFF0D
 KEYVAL_KP_ENTER: Final[int] = 0xFF8D
 KEYVAL_ESCAPE: Final[int] = 0xFF1B
 KEYVAL_LEFT: Final[int] = 0xFF51
-KEYVAL_KP_LEFT: Final[int] = 0xFF96
+KEYVAL_UP: Final[int] = 0xFF52
 KEYVAL_RIGHT: Final[int] = 0xFF53
+KEYVAL_DOWN: Final[int] = 0xFF54
+KEYVAL_KP_LEFT: Final[int] = 0xFF96
+KEYVAL_KP_UP: Final[int] = 0xFF97
 KEYVAL_KP_RIGHT: Final[int] = 0xFF98
+KEYVAL_KP_DOWN: Final[int] = 0xFF99
+KEYVAL_ALT_L: Final[int] = 0xFFE9
+KEYVAL_ALT_R: Final[int] = 0xFFEA
+KEYVAL_ALTGR: Final[int] = 0xFE03
+KEYVAL_CONTROL_R: Final[int] = 0xFFE4
+KEYVAL_MENU: Final[int] = 0xFF67
+KEYVAL_F9: Final[int] = 0xFFC6
+KEYVAL_F12: Final[int] = 0xFFC9
+
+# Configurable emoji trigger key -> (matching keysyms, modifier mask owned by that key).
+EMOJI_KEY_BINDINGS: Final[dict[str, tuple[frozenset[int], int]]] = {
+    "alt_l": (frozenset({KEYVAL_ALT_L}), MOD_MOD1),
+    "alt_r": (frozenset({KEYVAL_ALT_R, KEYVAL_ALTGR}), MOD_MOD1),
+    "ctrl_r": (frozenset({KEYVAL_CONTROL_R}), MOD_CONTROL),
+    "menu": (frozenset({KEYVAL_MENU}), 0),
+    "f9": (frozenset({KEYVAL_F9}), 0),
+    "f12": (frozenset({KEYVAL_F12}), 0),
+}
 
 # Standalone modifier keysyms ignored without changing state (ADR 0012).
 MODIFIER_KEYVALS: Final[frozenset[int]] = frozenset(
@@ -97,13 +121,27 @@ def translate_key_event(keyval: int, state: int, unicode_char: str) -> KeyEvent 
 
 
 __all__ = [
+    "EMOJI_KEY_BINDINGS",
+    "KEYVAL_ALTGR",
+    "KEYVAL_ALT_L",
+    "KEYVAL_ALT_R",
+    "KEYVAL_BACKSPACE",
+    "KEYVAL_CONTROL_R",
+    "KEYVAL_DOWN",
     "KEYVAL_ESCAPE",
+    "KEYVAL_F9",
+    "KEYVAL_F12",
+    "KEYVAL_KP_DOWN",
     "KEYVAL_KP_ENTER",
     "KEYVAL_KP_LEFT",
     "KEYVAL_KP_RIGHT",
+    "KEYVAL_KP_UP",
     "KEYVAL_LEFT",
+    "KEYVAL_MENU",
     "KEYVAL_RETURN",
     "KEYVAL_RIGHT",
+    "KEYVAL_TAB",
+    "KEYVAL_UP",
     "MODIFIER_KEYVALS",
     "MOD_CONTROL",
     "MOD_HYPER",
@@ -114,6 +152,7 @@ __all__ = [
     "MOD_RELEASE",
     "MOD_SHIFT",
     "MOD_SUPER",
+    "NON_ALT_SHORTCUT_MODIFIERS",
     "SHORTCUT_MODIFIERS",
     "KeyEvent",
     "translate_key_event",

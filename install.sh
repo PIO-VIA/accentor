@@ -92,7 +92,7 @@ chmod 0755 "$USER_BIN/accentor-setup"
 echo "==> [3/5] Installing GNOME Shell extension & compiled GSettings schema to $USER_EXT_DIR"
 rm -rf "$USER_EXT_DIR"
 mkdir -p "$USER_EXT_DIR/dbus" "$USER_EXT_DIR/schemas" "$USER_GLIB_SCHEMAS"
-for f in metadata.json extension.js popup.js positioning.js prefs.js stylesheet.css; do
+for f in metadata.json extension.js emoji_data.js emoji_popup.js popup.js positioning.js prefs.js stylesheet.css; do
     cp "$SCRIPT_DIR/extension/$f" "$USER_EXT_DIR/$f"
 done
 cp "$SCRIPT_DIR/data/dbus/$DBUS_INTERFACE.xml" "$USER_EXT_DIR/dbus/"

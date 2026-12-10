@@ -33,6 +33,9 @@ class _FakeDBusTransport:
         self.shows: list[tuple[tuple[str, ...], int, int, int, int, int]] = []
         self.selects: list[int] = []
         self.hides = 0
+        self.emoji_shows: list[tuple[int, int, int, int]] = []
+        self.emoji_hides = 0
+        self.emoji_keys: list[tuple[str, str]] = []
         self.fail_on = fail_on
 
     def call_show(
@@ -61,6 +64,24 @@ class _FakeDBusTransport:
             raise RuntimeError(msg)
         self.hides += 1
 
+    def call_show_emoji(self, x: int, y: int, w: int, h: int) -> None:
+        if self.fail_on == "show_emoji":
+            msg = "simulated D-Bus show_emoji error"
+            raise RuntimeError(msg)
+        self.emoji_shows.append((x, y, w, h))
+
+    def call_hide_emoji(self) -> None:
+        if self.fail_on == "hide_emoji":
+            msg = "simulated D-Bus hide_emoji error"
+            raise RuntimeError(msg)
+        self.emoji_hides += 1
+
+    def call_emoji_key(self, action: str, text: str) -> None:
+        if self.fail_on == "emoji_key":
+            msg = f"simulated D-Bus emoji_key error {text}"
+            raise RuntimeError(msg)
+        self.emoji_keys.append((action, text))
+
 
 class _ListHandler(logging.Handler):
     def __init__(self) -> None:
@@ -82,8 +103,8 @@ def test_shared_dbus_xml_declares_required_contract() -> None:
     signals = {s.attrib["name"] for s in iface.findall("signal")}
     props = {p.attrib["name"] for p in iface.findall("property")}
 
-    assert {"Show", "Select", "Hide"} <= methods
-    assert "VariantClicked" in signals
+    assert {"Show", "Select", "Hide", "ShowEmoji", "HideEmoji", "EmojiKey"} <= methods
+    assert {"VariantClicked", "EmojiPicked", "EmojiClosed"} <= signals
     assert "InterfaceVersion" in props
 
 
@@ -96,6 +117,11 @@ def test_dbus_presenter_forwards_calls_and_sentinel_rect() -> None:
     presenter.show(("à", "â"), 1, None)
     presenter.select(1)
     presenter.hide()
+    presenter.show_emoji(CursorRect(50, 60, 2, 20))
+    presenter.show_emoji(None)
+    presenter.send_emoji_key("right")
+    presenter.send_emoji_key("char", "f")
+    presenter.hide_emoji()
 
     assert transport.shows == [
         (("é", "è"), 0, 100, 200, 2, 18),
@@ -103,6 +129,9 @@ def test_dbus_presenter_forwards_calls_and_sentinel_rect() -> None:
     ]
     assert transport.selects == [1]
     assert transport.hides == 1
+    assert transport.emoji_shows == [(50, 60, 2, 20), NO_CURSOR_RECT]
+    assert transport.emoji_keys == [("right", ""), ("char", "f")]
+    assert transport.emoji_hides == 1
 
 
 def test_dbus_failure_triggers_automatic_fallback_without_logging_variants() -> None:
@@ -160,4 +189,13 @@ def test_dbus_failure_triggers_automatic_fallback_without_logging_variants() -> 
     DBusPresenter(
         _FakeDBusTransport(fail_on="hide"), on_failure=lambda: failures.append("hid")
     ).hide()
-    assert failures == ["sel", "hid"]
+    DBusPresenter(
+        _FakeDBusTransport(fail_on="show_emoji"), on_failure=lambda: failures.append("eshow")
+    ).show_emoji(None)
+    DBusPresenter(
+        _FakeDBusTransport(fail_on="emoji_key"), on_failure=lambda: failures.append("ekey")
+    ).send_emoji_key("char", "x")
+    DBusPresenter(
+        _FakeDBusTransport(fail_on="hide_emoji"), on_failure=lambda: failures.append("ehide")
+    ).hide_emoji()
+    assert failures == ["sel", "hid", "eshow", "ekey", "ehide"]

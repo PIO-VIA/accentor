@@ -31,5 +31,35 @@
       <summary>Enable popup animations</summary>
       <description>Enable subtle fade and slide animations when showing or hiding the popup.</description>
     </key>
+
+    <key name="emoji-enabled" type="b">
+      <default>true</default>
+      <summary>Enable Alt emoji board</summary>
+      <description>Open an Android-style emoji board anchored near the text cursor with Left Alt.</description>
+    </key>
+
+    <key name="emoji-trigger" type="s">
+      <choices>
+        <choice value="hold"/>
+        <choice value="tap"/>
+      </choices>
+      <default>'hold'</default>
+      <summary>Emoji board trigger mode</summary>
+      <description>Trigger the emoji board by holding the chosen key ('hold') or tapping it alone ('tap').</description>
+    </key>
+
+    <key name="emoji-key" type="s">
+      <choices>
+        <choice value="alt_l"/>
+        <choice value="alt_r"/>
+        <choice value="ctrl_r"/>
+        <choice value="menu"/>
+        <choice value="f9"/>
+        <choice value="f12"/>
+      </choices>
+      <default>'alt_l'</default>
+      <summary>Emoji board trigger key</summary>
+      <description>Keyboard key used to open or toggle the emoji board ('alt_l', 'alt_r', 'ctrl_r', 'menu', 'f9', 'f12').</description>
+    </key>
   </schema>
 </schemalist>

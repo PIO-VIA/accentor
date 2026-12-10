@@ -31,6 +31,17 @@ from gi.repository import Adw, Gio, Gtk  # noqa: E402 - gi.require_version must 
 
 _THEME_VALUES = ("auto", "light", "dark")
 _THEME_LABELS = ("Follow System", "Light", "Dark")
+_EMOJI_TRIGGER_VALUES = ("hold", "tap")
+_EMOJI_TRIGGER_LABELS = ("Hold Key (Default)", "Tap Key")
+_EMOJI_KEY_VALUES = ("alt_l", "alt_r", "ctrl_r", "menu", "f9", "f12")
+_EMOJI_KEY_LABELS = (
+    "Left Alt",
+    "Right Alt / AltGr",
+    "Right Ctrl",
+    "Menu Key",
+    "F9",
+    "F12",
+)
 
 
 class AccentorPreferencesApp(Adw.Application):
@@ -384,6 +395,49 @@ class AccentorPreferencesApp(Adw.Application):
         typing_group.add(hold_row)
         page.add(typing_group)
 
+        emoji_group = Adw.PreferencesGroup(
+            title="Emoji Board",
+            description="Open an Android-style emoji board anchored to the cursor.",
+        )
+
+        emoji_enabled_row = Adw.SwitchRow(
+            title="Enable Emoji Board",
+            subtitle="Choose a key below to open or toggle the emoji board",
+        )
+        schema = self._settings.props.settings_schema if self._settings is not None else None
+        if self._settings is not None and schema is not None and schema.has_key("emoji-enabled"):
+            self._settings.bind(
+                "emoji-enabled", emoji_enabled_row, "active", Gio.SettingsBindFlags.DEFAULT
+            )
+        else:
+            emoji_enabled_row.set_active(True)
+        emoji_group.add(emoji_enabled_row)
+
+        emoji_key_row = Adw.ComboRow(
+            title="Trigger Key",
+            subtitle="Key used to open the emoji board (works in hold or tap mode)",
+            model=Gtk.StringList.new(list(_EMOJI_KEY_LABELS)),
+        )
+        if self._settings is not None and schema is not None and schema.has_key("emoji-key"):
+            current_key = self._settings.get_string("emoji-key")
+            if current_key in _EMOJI_KEY_VALUES:
+                emoji_key_row.set_selected(_EMOJI_KEY_VALUES.index(current_key))
+            emoji_key_row.connect("notify::selected", self._on_emoji_key_changed)
+        emoji_group.add(emoji_key_row)
+
+        trigger_row = Adw.ComboRow(
+            title="Trigger Mode",
+            subtitle="Hold the chosen key (uses Hold Threshold) or tap it alone",
+            model=Gtk.StringList.new(list(_EMOJI_TRIGGER_LABELS)),
+        )
+        if self._settings is not None and schema is not None and schema.has_key("emoji-trigger"):
+            current_trigger = self._settings.get_string("emoji-trigger")
+            if current_trigger in _EMOJI_TRIGGER_VALUES:
+                trigger_row.set_selected(_EMOJI_TRIGGER_VALUES.index(current_trigger))
+            trigger_row.connect("notify::selected", self._on_emoji_trigger_changed)
+        emoji_group.add(trigger_row)
+        page.add(emoji_group)
+
         appearance_group = Adw.PreferencesGroup(
             title="Popup Appearance",
             description="Applied live to the GNOME Shell extension popup.",
@@ -422,6 +476,24 @@ class AccentorPreferencesApp(Adw.Application):
             chosen = _THEME_VALUES[idx]
             if self._settings.get_string("theme") != chosen:
                 self._settings.set_string("theme", chosen)
+
+    def _on_emoji_key_changed(self, row: Any, _param: Any) -> None:
+        if self._settings is None:
+            return
+        idx = int(row.get_selected())
+        if 0 <= idx < len(_EMOJI_KEY_VALUES):
+            chosen = _EMOJI_KEY_VALUES[idx]
+            if self._settings.get_string("emoji-key") != chosen:
+                self._settings.set_string("emoji-key", chosen)
+
+    def _on_emoji_trigger_changed(self, row: Any, _param: Any) -> None:
+        if self._settings is None:
+            return
+        idx = int(row.get_selected())
+        if 0 <= idx < len(_EMOJI_TRIGGER_VALUES):
+            chosen = _EMOJI_TRIGGER_VALUES[idx]
+            if self._settings.get_string("emoji-trigger") != chosen:
+                self._settings.set_string("emoji-trigger", chosen)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -36,6 +36,8 @@ IBUS_SOURCE_ENTRY = ("ibus", APP_NAME)
 EXTENSION_FILES = (
     "metadata.json",
     "extension.js",
+    "emoji_data.js",
+    "emoji_popup.js",
     "popup.js",
     "positioning.js",
     "prefs.js",

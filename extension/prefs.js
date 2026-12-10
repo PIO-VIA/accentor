@@ -10,6 +10,17 @@ import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/ex
 
 const THEME_VALUES = ['auto', 'light', 'dark'];
 const THEME_LABELS = ['Follow System', 'Light', 'Dark'];
+const EMOJI_TRIGGER_VALUES = ['hold', 'tap'];
+const EMOJI_TRIGGER_LABELS = ['Hold Key (Default)', 'Tap Key'];
+const EMOJI_KEY_VALUES = ['alt_l', 'alt_r', 'ctrl_r', 'menu', 'f9', 'f12'];
+const EMOJI_KEY_LABELS = [
+    'Left Alt',
+    'Right Alt / AltGr',
+    'Right Ctrl',
+    'Menu Key',
+    'F9',
+    'F12',
+];
 const FALLBACK_LANGUAGES = [
     {code: 'fr', label: 'Français (fr)'},
     {code: 'es', label: 'Español (es)'},
@@ -142,6 +153,57 @@ export default class AccentorPreferences extends ExtensionPreferences {
         typingGroup.add(customPacksRow);
 
         page.add(typingGroup);
+
+        // --- Emoji Board ---
+        const emojiGroup = new Adw.PreferencesGroup({
+            title: 'Emoji Board',
+            description: 'Open an Android-style emoji board anchored to the cursor.',
+        });
+
+        const emojiEnabledRow = new Adw.SwitchRow({
+            title: 'Enable Emoji Board',
+            subtitle: 'Enable the emoji grid trigger key',
+        });
+        settings.bind('emoji-enabled', emojiEnabledRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        emojiGroup.add(emojiEnabledRow);
+
+        const emojiKeyModel = Gtk.StringList.new(EMOJI_KEY_LABELS);
+        const emojiKeyRow = new Adw.ComboRow({
+            title: 'Trigger Key',
+            subtitle: 'Choose which key opens or closes the emoji board',
+            model: emojiKeyModel,
+        });
+        const initialKeyIdx = Math.max(
+            0,
+            EMOJI_KEY_VALUES.indexOf(settings.get_string('emoji-key'))
+        );
+        emojiKeyRow.selected = initialKeyIdx;
+        emojiKeyRow.connect('notify::selected', () => {
+            const chosen = EMOJI_KEY_VALUES[emojiKeyRow.selected] ?? 'alt_l';
+            if (settings.get_string('emoji-key') !== chosen)
+                settings.set_string('emoji-key', chosen);
+        });
+        emojiGroup.add(emojiKeyRow);
+
+        const triggerModel = Gtk.StringList.new(EMOJI_TRIGGER_LABELS);
+        const triggerRow = new Adw.ComboRow({
+            title: 'Trigger Mode',
+            subtitle: 'Hold the selected key (uses Hold Threshold) or tap it alone',
+            model: triggerModel,
+        });
+        const initialTriggerIdx = Math.max(
+            0,
+            EMOJI_TRIGGER_VALUES.indexOf(settings.get_string('emoji-trigger'))
+        );
+        triggerRow.selected = initialTriggerIdx;
+        triggerRow.connect('notify::selected', () => {
+            const chosen = EMOJI_TRIGGER_VALUES[triggerRow.selected] ?? 'hold';
+            if (settings.get_string('emoji-trigger') !== chosen)
+                settings.set_string('emoji-trigger', chosen);
+        });
+        emojiGroup.add(triggerRow);
+
+        page.add(emojiGroup);
 
         // --- Appearance ---
         const appearanceGroup = new Adw.PreferencesGroup({

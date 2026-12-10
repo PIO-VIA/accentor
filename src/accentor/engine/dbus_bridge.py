@@ -67,6 +67,20 @@ class GioDBusTransport:
         """Send non-blocking ``Hide`` call to the GNOME Shell extension."""
         self._invoke_async("Hide", None)
 
+    def call_show_emoji(self, x: int, y: int, w: int, h: int) -> None:
+        """Send non-blocking ``ShowEmoji`` call to the GNOME Shell extension."""
+        params = GLib.Variant("(iiii)", (x, y, w, h))
+        self._invoke_async("ShowEmoji", params)
+
+    def call_hide_emoji(self) -> None:
+        """Send non-blocking ``HideEmoji`` call to the GNOME Shell extension."""
+        self._invoke_async("HideEmoji", None)
+
+    def call_emoji_key(self, action: str, text: str) -> None:
+        """Send non-blocking ``EmojiKey`` call to the GNOME Shell extension."""
+        params = GLib.Variant("(ss)", (action, text))
+        self._invoke_async("EmojiKey", params)
+
     def _invoke_async(self, method: str, params: Any) -> None:
         self._proxy.call(
             method,
@@ -95,11 +109,15 @@ class ExtensionBusWatcher:
         on_available: Callable[[PopupPresenter], None],
         on_unavailable: Callable[[], None],
         on_variant_clicked: Callable[[int], None],
+        on_emoji_picked: Callable[[str], None] | None = None,
+        on_emoji_closed: Callable[[], None] | None = None,
         logger: PrivacySafeLogger,
     ) -> None:
         self._on_available = on_available
         self._on_unavailable = on_unavailable
         self._on_variant_clicked = on_variant_clicked
+        self._on_emoji_picked = on_emoji_picked
+        self._on_emoji_closed = on_emoji_closed
         self._logger = logger
 
         self._watch_id: int = 0
@@ -193,13 +211,23 @@ class ExtensionBusWatcher:
         signal_name: str,
         parameters: Any,
     ) -> None:
-        if signal_name != "VariantClicked":
-            return
-        try:
-            (index,) = parameters.unpack()
-            self._on_variant_clicked(int(index))
-        except Exception as exc:
-            self._logger.log_fail_open("dbus_signal_variant_clicked", exc)
+        if signal_name == "VariantClicked":
+            try:
+                (index,) = parameters.unpack()
+                self._on_variant_clicked(int(index))
+            except Exception as exc:
+                self._logger.log_fail_open("dbus_signal_variant_clicked", exc)
+        elif signal_name == "EmojiPicked" and self._on_emoji_picked is not None:
+            try:
+                (emoji,) = parameters.unpack()
+                self._on_emoji_picked(str(emoji))
+            except Exception as exc:
+                self._logger.log_fail_open("dbus_signal_emoji_picked", exc)
+        elif signal_name == "EmojiClosed" and self._on_emoji_closed is not None:
+            try:
+                self._on_emoji_closed()
+            except Exception as exc:
+                self._logger.log_fail_open("dbus_signal_emoji_closed", exc)
 
     def _teardown_proxy(self) -> None:
         if self._cancellable is not None:

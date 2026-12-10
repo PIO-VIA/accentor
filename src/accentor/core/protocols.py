@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from accentor.core.config import CursorRect, RankContext
 
@@ -46,7 +46,25 @@ class PopupPresenter(Protocol):
         ...
 
 
+@runtime_checkable
+class EmojiPresenter(Protocol):
+    """Renders the Android-style emoji picker board (GNOME Shell extension over D-Bus)."""
+
+    def show_emoji(self, anchor: CursorRect | None) -> None:
+        """Display the emoji board anchored near ``anchor``."""
+        ...
+
+    def hide_emoji(self) -> None:
+        """Hide the emoji board if currently visible."""
+        ...
+
+    def send_emoji_key(self, action: str, text: str = "") -> None:
+        """Forward navigation or live-search input to the open emoji board."""
+        ...
+
+
 __all__ = [
+    "EmojiPresenter",
     "LanguageProvider",
     "PopupPresenter",
     "Ranker",

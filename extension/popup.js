@@ -35,9 +35,7 @@ export class AccentPopup {
             visible: false,
         });
 
-        Main.layoutManager.addTopChrome(this._container, {
-            affectsInputRegion: true,
-        });
+        Main.layoutManager.addTopChrome(this._container);
 
         // Follow GNOME system light/dark color-scheme live.
         this._interfaceSettings = new Gio.Settings({schema_id: INTERFACE_SCHEMA});
