@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accentor — Documentation complète (v0.3.0)</title>
+  <meta name="description" content="Documentation complète d'Accentor : saisie d'accents par maintien de touche et tableau d'émojis façon Android pour Linux / GNOME / Wayland." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Menu de navigation">☰</button>
+      <a class="brand-link" href="#presentation">
+        <img src="assets/logo-mark.png" alt="Logo Accentor" />
+        <span>Accentor</span>
+      </a>
+      <span class="version-pill">v0.3.0</span>
+    </div>
+
+    <div class="topbar-search">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input type="search" id="global-search" placeholder="Rechercher dans la documentation…" autocomplete="off" />
+      <span class="search-kbd">/</span>
+      <div class="search-results" id="search-results"></div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="theme-toggle" title="Changer de thème">☀️ Clair</button>
+      <a class="icon-btn" href="https://github.com/PIO-VIA/accentor" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
+      <nav aria-label="Sommaire de la documentation">
+        <div class="nav-group">
+          <div class="nav-group-title">Démarrage</div>
+          <a class="nav-link active" href="#presentation">Présentation &amp; Démo</a>
+          <a class="nav-link" href="#installation">Installation</a>
+          <a class="nav-link" href="#utilisation">Accents &amp; Émojis</a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Personnalisation</div>
+          <a class="nav-link" href="#langues">Langues &amp; Packs TOML</a>
+          <a class="nav-link" href="#configuration">Configuration &amp; CLI</a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Technique</div>
+          <a class="nav-link" href="#architecture">Architecture &amp; D-Bus</a>
+          <a class="nav-link" href="#performances">Performances &amp; Vie privée</a>
+          <a class="nav-link" href="#secours">Procédure de secours</a>
+          <a class="nav-link" href="#adrs">Décisions (ADRs 0001–0023)</a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Projet</div>
+          <a class="nav-link" href="#developpement">Développement &amp; Tests</a>
+          <a class="nav-link" href="#changelog">Changelog &amp; Roadmap</a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="content">
+
+      <!-- HERO + INTERACTIVE SANDBOX -->
+      <section class="hero" id="presentation">
+        <div class="hero-top">
+          <div class="hero-brand">
+            <img class="hero-logo" src="assets/logo-full.png" alt="Accentor" />
+            <p class="hero-subtitle">
+              Saisie d'accents par <strong>maintien de touche</strong> (façon macOS) et
+              <strong>tableau d'émojis façon Android</strong> pour <strong>Linux / GNOME / Wayland</strong>.
+            </p>
+            <div class="hero-badges">
+              <span class="badge blue">GNOME 50 &bull; Wayland &bull; IBus</span>
+              <span class="badge green">0,44 ms latence &bull; 17 Mo RAM</span>
+              <span class="badge">5 langues + TOML</span>
+              <span class="badge">100 % privé &bull; GPL-3.0</span>
+            </div>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="https://github.com/PIO-VIA/accentor/releases" target="_blank" rel="noopener">
+                ⬇ Télécharger v0.3.0
+              </a>
+              <a class="btn btn-secondary" href="#installation">Guide d'installation</a>
+              <a class="btn btn-secondary" href="#architecture">Architecture</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE INTERACTIVE SANDBOX -->
+        <div class="sandbox">
+          <div class="sandbox-bar">
+            <div class="sandbox-title">✨ Essayez Accentor en direct dans votre navigateur</div>
+            <div class="sandbox-controls">
+              <label for="sandbox-lang" style="font-size:0.8rem;color:var(--text-muted);">Langue :</label>
+              <select id="sandbox-lang" class="sandbox-select">
+                <option value="fr" selected>Français (fr)</option>
+                <option value="es">Español (es)</option>
+                <option value="de">Deutsch (de)</option>
+                <option value="it">Italiano (it)</option>
+                <option value="pt">Português (pt)</option>
+              </select>
+              <button type="button" class="demo-key-btn emoji-btn" id="sandbox-emoji-toggle">😀 Tableau Émojis (Alt)</button>
+            </div>
+          </div>
+
+          <div class="sandbox-stage">
+            <div class="demo-accent-popup" id="demo-accent-popup" role="listbox" aria-label="Variantes accentuées"></div>
+            <input
+              type="text"
+              id="sandbox-input"
+              class="sandbox-input"
+              value="Café "
+              placeholder="Maintenez e, a, i, o, u, c ou cliquez une touche ci-dessous…"
+            />
+          </div>
+
+          <div class="sandbox-keys" id="sandbox-keys">
+            <span style="font-size:0.78rem;color:var(--text-subtle);">Simuler maintien :</span>
+          </div>
+
+          <!-- Android-style Emoji Board Sandbox -->
+          <div class="demo-emoji-board" id="demo-emoji-board">
+            <div class="demo-emoji-top">
+              <input type="text" id="demo-emoji-search" class="demo-emoji-search" placeholder="🔍 Rechercher (ex: coeur, feu, cafe, linux…)" />
+              <button type="button" class="demo-emoji-close" id="demo-emoji-close" aria-label="Fermer">✕</button>
+            </div>
+            <div class="demo-emoji-grid" id="demo-emoji-grid"></div>
+            <div class="demo-emoji-tabs" id="demo-emoji-tabs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 1. INSTALLATION ================= -->
+      <section class="doc-section" id="installation">
+        <h2>1. Installation</h2>
+        <p>
+          <strong>Accentor</strong> cible <strong>Linux / GNOME (Wayland)</strong> et est vérifié sur
+          <strong>Ubuntu 26.04 LTS / GNOME Shell 50.1 / IBus 1.5.34</strong>. Il fonctionne aussi sur
+          Fedora, Arch, Debian ou openSUSE via l'archive universelle.
+        </p>
+
+        <h3>Prérequis système</h3>
+        <div class="code-block">
+          <button class="copy-btn" type="button">Copier</button>
+          <pre><code># Ubuntu / Debian
+sudo apt install ibus python3-gi gir1.2-ibus-1.0 gjs libglib2.0-bin gir1.2-gtk-4.0 gir1.2-adw-1</code></pre>
+        </div>
+
+        <div class="tabs" data-tab-group="install">
+          <button class="tab-btn active" data-tab="deb" type="button">Ubuntu / Debian (.deb)</button>
+          <button class="tab-btn" data-tab="tar" type="button">Toutes distros (.tar.gz)</button>
+          <button class="tab-btn" data-tab="ext" type="button">Extension GNOME (.zip)</button>
+          <button class="tab-btn" data-tab="src" type="button">Depuis les sources</button>
+        </div>
+
+        <div class="tab-panel active" data-panel="deb">
+          <p>
+            Téléchargez <code>accentor_0.3.0_all.deb</code> depuis
+            <a href="https://github.com/PIO-VIA/accentor/releases" target="_blank" rel="noopener">GitHub Releases</a>
+            (tout-en-un : moteur IBus + extension GNOME Shell 50 + gestionnaire GTK4/libadwaita + CLI <code>accentor-setup</code>).
+          </p>
+          <p><strong>En 2 commandes dans le terminal :</strong></p>
+          <div class="code-block">
+            <button class="copy-btn" type="button">Copier</button>
+            <pre><code>sudo apt install ./accentor_0.3.0_all.deb
+accentor-setup enable</code></pre>
+          </div>
+          <p><strong>Ou 100 % graphique (sans terminal) :</strong></p>
+          <ol>
+            <li>Double-cliquez sur <code>accentor_0.3.0_all.deb</code> pour l'installer via Ubuntu App Center.</li>
+            <li>Déconnectez-vous puis reconnectez-vous une fois (requis sous GNOME Wayland).</li>
+            <li>Ouvrez <strong>Paramètres → Clavier → Sources de saisie → + Ajouter → Français → Accentor</strong>.</li>
+            <li>Activez <strong>Accentor</strong> dans l'application <strong>Extensions</strong> pour le popup moderne (sinon le popup natif IBus fonctionne automatiquement).</li>
+          </ol>
+        </div>
+
+        <div class="tab-panel" data-panel="tar">
+          <p>
+            Pour Fedora, Arch, openSUSE ou toute distribution Linux / GNOME (sans <code>git</code>, <code>pip</code> ni <code>venv</code>) :
+          </p>
+          <div class="code-block">
+            <button class="copy-btn" type="button">Copier</button>
+            <pre><code>tar -xzf accentor-0.3.0-linux.tar.gz
+cd accentor-0.3.0
+./install.sh</code></pre>
+          </div>
+          <p>
+            <code>install.sh</code> vérifie les dépendances système, installe une copie autonome dans <code>~/.local/</code>,
+            compile les schémas GSettings, enregistre le composant IBus et active Accentor. Désinstallation complète via <code>./uninstall.sh</code>.
+          </p>
+        </div>
+
+        <div class="tab-panel" data-panel="ext">
+          <p>Pour installer ou mettre à jour uniquement l'extension GNOME Shell 50 :</p>
+          <div class="code-block">
+            <button class="copy-btn" type="button">Copier</button>
+            <pre><code>gnome-extensions install --force accentor@pio-via.github.io-0.3.0.shell-extension.zip
+gnome-extensions enable accentor@pio-via.github.io</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="src">
+          <div class="code-block">
+            <button class="copy-btn" type="button">Copier</button>
+            <pre><code>git clone https://github.com/PIO-VIA/accentor.git
+cd accentor
+make venv
+npm install
+make check
+make install</code></pre>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Note GNOME Wayland :</strong> après une première installation ou une mise à jour de l'extension,
+          <strong>déconnectez-vous puis reconnectez-vous une fois</strong> pour que GNOME Shell charge la nouvelle version JS
+          (<code>InterfaceVersion = 2</code>). Même avant reconnexion, Accentor fonctionne immédiatement grâce au repli natif <code>IBus.LookupTable</code>.
+        </div>
+      </section>
+
+      <!-- ================= 2. UTILISATION ================= -->
+      <section class="doc-section" id="utilisation">
+        <h2>2. Guide d'utilisation</h2>
+
+        <h3>A. Accents par maintien de touche (Hold-to-Accent)</h3>
+        <p>
+          Basculez sur la source d'entrée <strong>Accentor</strong> via <kbd>Super</kbd> + <kbd>Espace</kbd>.
+          La frappe normale reste 100 % instantanée : un appui court valide la lettre immédiatement sans aucun délai perçu.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Comportement</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Appui court sur une lettre (ex. <kbd>e</kbd>)</td>
+                <td>Valide <code>e</code> immédiatement au relâchement (chevauchement en frappe rapide préservé).</td>
+              </tr>
+              <tr>
+                <td>Maintenir la touche (<code>300 ms</code> par défaut)</td>
+                <td>Affiche le popup de variantes numérotées (ex. <code>1:é  2:è  3:ê  4:ë</code>) au curseur.</td>
+              </tr>
+              <tr>
+                <td><kbd>1</kbd>–<kbd>9</kbd>, <kbd>←</kbd>/<kbd>→</kbd> + <kbd>Entrée</kbd>, ou clic souris</td>
+                <td>Ferme le popup et insère immédiatement la variante choisie.</td>
+              </tr>
+              <tr>
+                <td><kbd>Shift</kbd> + lettre maintenue</td>
+                <td>Affiche les variantes majuscules (ex. <code>É È Ê Ë</code>, <code>Œ</code>, <code>ẞ</code>). Fonctionne même si <kbd>Shift</kbd> est relâché avant la lettre.</td>
+              </tr>
+              <tr>
+                <td><kbd>Échap</kbd> ou autre touche</td>
+                <td>Ferme le popup et conserve la lettre de base.</td>
+              </tr>
+              <tr>
+                <td>Raccourcis <kbd>Ctrl</kbd> / <kbd>Alt</kbd> / <kbd>Super</kbd></td>
+                <td>Jamais interceptés (ADR 0012).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>B. Tableau d'émojis façon Android <span class="version-pill" style="vertical-align:middle;">Nouveau v0.3.0</span></h3>
+        <p>
+          Ouvrez un <strong>tableau d'émojis complet façon Android Gboard</strong> ancré au curseur, sans quitter votre clavier ni perdre le focus de votre fenêtre active.
+        </p>
+        <ul>
+          <li><strong>Déclenchement par défaut :</strong> maintenez <kbd>Alt gauche</kbd> pendant le seuil configuré (<code>300 ms</code>). Les raccourcis <kbd>Alt</kbd>+<kbd>Tab</kbd>, <kbd>Alt</kbd>+<kbd>F4</kbd> et <kbd>AltGr</kbd> restent totalement intacts.</li>
+          <li><strong>Touche et mode configurables :</strong> choisissez <kbd>Alt gauche</kbd>, <kbd>Alt droit / AltGr</kbd>, <kbd>Ctrl droit</kbd>, <kbd>Menu</kbd>, <kbd>F9</kbd> ou <kbd>F12</kbd>, en mode <strong>Maintien (Hold)</strong> ou <strong>Appui simple (Tap)</strong>.</li>
+          <li><strong>8 catégories + Récents :</strong> 🕒 Récents dynamiques, 😀 Smileys, 👋 Gestes, ❤️ Symboles, 🐶 Nature, 🍕 Nourriture, ⚽ Activités, 💡 Objets.</li>
+          <li><strong>Recherche bilingue FR/EN en direct :</strong> tapez directement lorsque le tableau est ouvert (ex. <code>coeur</code>, <code>feu</code>, <code>cafe</code>, <code>linux</code>, <code>fire</code>) pour filtrer la grille.</li>
+          <li><strong>Insertion multiple :</strong> chaque clic ou appui sur <kbd>Entrée</kbd> insère l'émoji et laisse le tableau ouvert pour en enchaîner plusieurs. Fermez avec <kbd>Échap</kbd>, un nouvel appui sur la touche dédiée ou le bouton <code>✕</code>.</li>
+          <li><strong>Navigation clavier complète :</strong> <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> pour parcourir la grille, <kbd>Tab</kbd> pour changer de catégorie, <kbd>Retour arrière</kbd> pour effacer la recherche (puis le dernier émoji inséré).</li>
+          <li><strong>Repli natif automatique :</strong> si l'extension GNOME Shell est désactivée, un sélecteur natif <code>IBus.LookupTable</code> de <strong>7 pages (63 émojis)</strong> prend automatiquement le relais.</li>
+        </ul>
+      </section>
+
+      <!-- ================= 3. LANGUES & PACKS TOML ================= -->
+      <section class="doc-section" id="langues">
+        <h2>3. Langues intégrées &amp; Packs TOML</h2>
+        <p>
+          Accentor applique le principe ouvert/fermé : toutes les langues sont déclarées en pur <strong>TOML</strong> dans
+          <code>data/languages/</code> (intégrées) et <code>~/.config/accentor/languages/</code> (packs utilisateur ou surcharges).
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Langue</th>
+                <th>Correspondances intégrées</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>fr</code></td>
+                <td><strong>Français</strong></td>
+                <td><code>a</code>→à â æ &nbsp;|&nbsp; <code>e</code>→é è ê ë &nbsp;|&nbsp; <code>i</code>→î ï &nbsp;|&nbsp; <code>o</code>→ô œ &nbsp;|&nbsp; <code>u</code>→ù û ü &nbsp;|&nbsp; <code>c</code>→ç &nbsp;|&nbsp; <code>y</code>→ÿ</td>
+              </tr>
+              <tr>
+                <td><code>es</code></td>
+                <td><strong>Español</strong></td>
+                <td><code>a</code>→á &nbsp;|&nbsp; <code>e</code>→é &nbsp;|&nbsp; <code>i</code>→í &nbsp;|&nbsp; <code>n</code>→ñ &nbsp;|&nbsp; <code>o</code>→ó &nbsp;|&nbsp; <code>u</code>→ú ü &nbsp;|&nbsp; <code>?</code>→¿ &nbsp;|&nbsp; <code>!</code>→¡</td>
+              </tr>
+              <tr>
+                <td><code>de</code></td>
+                <td><strong>Deutsch</strong></td>
+                <td><code>a</code>→ä &nbsp;|&nbsp; <code>o</code>→ö &nbsp;|&nbsp; <code>u</code>→ü &nbsp;|&nbsp; <code>s</code>→ß (majuscule forcée <code>ẞ</code>)</td>
+              </tr>
+              <tr>
+                <td><code>it</code></td>
+                <td><strong>Italiano</strong></td>
+                <td><code>a</code>→à &nbsp;|&nbsp; <code>e</code>→è é &nbsp;|&nbsp; <code>i</code>→ì î &nbsp;|&nbsp; <code>o</code>→ò ó &nbsp;|&nbsp; <code>u</code>→ù</td>
+              </tr>
+              <tr>
+                <td><code>pt</code></td>
+                <td><strong>Português</strong></td>
+                <td><code>a</code>→á à â ã &nbsp;|&nbsp; <code>e</code>→é ê &nbsp;|&nbsp; <code>i</code>→í &nbsp;|&nbsp; <code>o</code>→ó ô õ &nbsp;|&nbsp; <code>u</code>→ú &nbsp;|&nbsp; <code>c</code>→ç</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Gestionnaire graphique GTK4 / libadwaita</h3>
+        <p>
+          Ouvrez <strong>Accentor</strong> depuis le menu Applications GNOME, via <strong>Paramètres → Clavier → Sources de saisie → ⋮ → Préférences</strong>, ou en lançant <code>accentor-prefs</code>. Vous pouvez changer de langue à chaud, prévisualiser chaque touche, créer un pack ou importer un fichier <code>.toml</code>.
+        </p>
+
+        <h3>Format d'un pack personnalisé (<code>~/.config/accentor/languages/de.toml</code>)</h3>
+        <div class="code-block">
+          <button class="copy-btn" type="button">Copier</button>
+          <pre><code>[meta]
+code = "de"
+name = "Deutsch"
+
+[variants]
+a = ["ä"]
+o = ["ö"]
+u = ["ü"]
+s = ["ß"]
+
+# Surcharge explicite obligatoire lorsque str.upper() produit plus d'un point de code
+# (ex. "ß".upper() == "SS" -> rejeté par le validateur sans surcharge)
+[uppercase_overrides]
+"ß" = "ẞ"</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 4. CONFIGURATION & CLI ================= -->
+      <section class="doc-section" id="configuration">
+        <h2>4. Configuration GSettings &amp; CLI</h2>
+        <p>
+          Toutes les préférences sont stockées dans le schéma GSettings <code>io.github.pio_via.Accentor</code> et appliquées
+          <strong>en direct sans redémarrer</strong> le moteur IBus ni l'extension GNOME.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Clé GSettings</th>
+                <th>Type</th>
+                <th>Défaut</th>
+                <th>Valeurs / Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>hold-ms</code></td>
+                <td><code>int</code></td>
+                <td><code>300</code></td>
+                <td><code>50..2000</code> — Durée de maintien en millisecondes avant affichage du popup.</td>
+              </tr>
+              <tr>
+                <td><code>language</code></td>
+                <td><code>string</code></td>
+                <td><code>'fr'</code></td>
+                <td>Code du pack de langue actif (intégré ou utilisateur).</td>
+              </tr>
+              <tr>
+                <td><code>theme</code></td>
+                <td><code>string</code></td>
+                <td><code>'auto'</code></td>
+                <td><code>'auto'</code> (suit GNOME), <code>'light'</code> ou <code>'dark'</code>.</td>
+              </tr>
+              <tr>
+                <td><code>animations</code></td>
+                <td><code>bool</code></td>
+                <td><code>true</code></td>
+                <td>Animations fondu/glissement (respecte aussi « Réduire les animations » de GNOME).</td>
+              </tr>
+              <tr>
+                <td><code>emoji-enabled</code></td>
+                <td><code>bool</code></td>
+                <td><code>true</code></td>
+                <td>Active ou désactive le tableau d'émojis.</td>
+              </tr>
+              <tr>
+                <td><code>emoji-key</code></td>
+                <td><code>string</code></td>
+                <td><code>'alt_l'</code></td>
+                <td><code>'alt_l'</code>, <code>'alt_r'</code>, <code>'ctrl_r'</code>, <code>'menu'</code>, <code>'f9'</code>, <code>'f12'</code>.</td>
+              </tr>
+              <tr>
+                <td><code>emoji-trigger</code></td>
+                <td><code>string</code></td>
+                <td><code>'hold'</code></td>
+                <td><code>'hold'</code> (maintien prolongé) ou <code>'tap'</code> (appui simple seul).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Commandes CLI utiles</h3>
+        <div class="code-block">
+          <button class="copy-btn" type="button">Copier</button>
+          <pre><code># Vérifier l'état de l'installation (IBus, sources GNOME, extension)
+accentor-setup status
+
+# Activer / désactiver proprement Accentor (avec sauvegarde des sources clavier)
+accentor-setup enable
+accentor-setup disable
+
+# Ouvrir le gestionnaire graphique GTK4 / libadwaita
+accentor-prefs
+
+# Exemple : modifier la touche émoji en ligne de commande (appliqué à chaud)
+gsettings set io.github.pio_via.Accentor emoji-key 'ctrl_r'
+gsettings set io.github.pio_via.Accentor emoji-trigger 'tap'</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 5. ARCHITECTURE & D-BUS ================= -->
+      <section class="doc-section" id="architecture">
+        <h2>5. Architecture &amp; Contrat D-Bus</h2>
+        <p>
+          Accentor sépare strictement le <strong>noyau pur Python</strong> (<code>HoldCore</code>, zéro dépendance hors stdlib)
+          de l'<strong>adaptateur IBus</strong> et du <strong>présentateur GNOME Shell</strong>. Le moteur IBus demeure
+          l'unique source de vérité pour la gestion clavier et l'insertion du texte.
+        </p>
+
+        <!-- Clean inline SVG architecture diagram -->
+        <div class="arch-diagram" role="img" aria-label="Diagramme d'architecture Accentor">
+          <svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#62a0ea"/>
+              </marker>
+            </defs>
+
+            <!-- App -->
+            <rect x="20" y="20" width="220" height="58" rx="12" fill="rgba(53,132,228,0.14)" stroke="#3584e4" stroke-width="1.5"/>
+            <text x="130" y="45" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Applications Wayland / X11</text>
+            <text x="130" y="64" text-anchor="middle" fill="#8e9ab2" font-size="11">GTK · Qt · Firefox · Electron · Terminal</text>
+
+            <!-- Engine Process Box -->
+            <rect x="20" y="114" width="520" height="196" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.18)" stroke-dasharray="5 4"/>
+            <text x="36" y="136" fill="#62a0ea" font-size="11" font-weight="700">PROCESSUS MOTEUR IBUS (Python 3.11+ · 17 Mo Pss · 0,44 ms p99)</text>
+
+            <!-- Controller -->
+            <rect x="38" y="152" width="210" height="60" rx="10" fill="rgba(53,132,228,0.18)" stroke="#3584e4"/>
+            <text x="143" y="177" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">AccentorEngine + Controller</text>
+            <text x="143" y="196" text-anchor="middle" fill="#8e9ab2" font-size="10.5">Fail-open · Timer GLib · Trigger Émoji</text>
+
+            <!-- HoldCore -->
+            <rect x="292" y="152" width="230" height="60" rx="10" fill="rgba(51,209,122,0.12)" stroke="#33d17a"/>
+            <text x="407" y="177" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">HoldCore (Noyau pur Python)</text>
+            <text x="407" y="196" text-anchor="middle" fill="#8e9ab2" font-size="10.5">IDLE/PENDING/POPUP · TOML · Ranker</text>
+
+            <!-- Presenters -->
+            <rect x="38" y="236" width="210" height="56" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)"/>
+            <text x="143" y="260" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">NativePresenter (Repli)</text>
+            <text x="143" y="278" text-anchor="middle" fill="#8e9ab2" font-size="10.5">IBus.LookupTable (Accents + 7p Émojis)</text>
+
+            <rect x="292" y="236" width="230" height="56" rx="10" fill="rgba(53,132,228,0.18)" stroke="#3584e4"/>
+            <text x="407" y="260" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">DBusPresenter (GDBus async)</text>
+            <text x="407" y="278" text-anchor="middle" fill="#8e9ab2" font-size="10.5">Non bloquant · Auto-fallback</text>
+
+            <!-- GNOME Extension -->
+            <rect x="610" y="210" width="230" height="98" rx="12" fill="rgba(145,65,172,0.18)" stroke="#9141ac" stroke-width="1.5"/>
+            <text x="725" y="238" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Extension GNOME Shell 50</text>
+            <text x="725" y="258" text-anchor="middle" fill="#8e9ab2" font-size="11">AccentPopup + EmojiPopup (GJS/St)</text>
+            <text x="725" y="276" text-anchor="middle" fill="#8e9ab2" font-size="10.5">HiDPI · Multi-écrans · Clair/Sombre</text>
+            <text x="725" y="294" text-anchor="middle" fill="#b7d8ff" font-size="10">InterfaceVersion = 2</text>
+
+            <!-- GSettings + UI -->
+            <rect x="610" y="20" width="230" height="64" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)"/>
+            <text x="725" y="46" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">GUI GTK4 / Adw &amp; prefs.js</text>
+            <text x="725" y="65" text-anchor="middle" fill="#8e9ab2" font-size="10.5">GSettings live + ~/.config/.../*.toml</text>
+
+            <!-- Arrows -->
+            <line x1="130" y1="78" x2="130" y2="150" stroke="#62a0ea" stroke-width="1.8" marker-end="url(#arr)" marker-start="url(#arr)"/>
+            <text x="140" y="102" fill="#8e9ab2" font-size="10.5">IBus</text>
+
+            <line x1="248" y1="182" x2="290" y2="182" stroke="#62a0ea" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="143" y1="212" x2="143" y2="234" stroke="#62a0ea" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="248" y1="205" x2="292" y2="246" stroke="#62a0ea" stroke-width="1.5" marker-end="url(#arr)"/>
+
+            <line x1="522" y1="264" x2="608" y2="264" stroke="#62a0ea" stroke-width="1.8" marker-end="url(#arr)" marker-start="url(#arr)"/>
+            <text x="565" y="255" text-anchor="middle" fill="#8e9ab2" font-size="10">D-Bus</text>
+
+            <line x1="725" y1="84" x2="725" y2="208" stroke="#62a0ea" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+            <line x1="610" y1="52" x2="420" y2="150" stroke="#62a0ea" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+          </svg>
+        </div>
+
+        <h3>Automate d'états (<code>HoldCore</code>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>État</th>
+                <th>Événement</th>
+                <th>Actions émises</th>
+                <th>Nouvel état</th>
+                <th><code>handled</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>IDLE</code></td><td>Appui d'une lettre à variantes</td><td><code>Preedit(lettre)</code></td><td><code>PENDING</code></td><td><code>True</code></td></tr>
+              <tr><td><code>IDLE</code></td><td>Autre touche / raccourci</td><td>—</td><td><code>IDLE</code></td><td><code>False</code></td></tr>
+              <tr><td><code>PENDING</code></td><td>Auto-répétition de la même touche</td><td>—</td><td><code>PENDING</code></td><td><code>True</code></td></tr>
+              <tr><td><code>PENDING</code></td><td>Relâchement de la lettre</td><td><code>Commit(lettre)</code></td><td><code>IDLE</code></td><td><code>True</code></td></tr>
+              <tr><td><code>PENDING</code></td><td><code>timeout()</code></td><td><code>Show(variantes, 0)</code></td><td><code>POPUP</code></td><td>—</td></tr>
+              <tr><td><code>PENDING</code></td><td>Appui d'une autre touche (chevauchement)</td><td><code>Commit(lettre)</code> puis traitement</td><td>selon</td><td>selon</td></tr>
+              <tr><td><code>POPUP</code></td><td>Chiffre ASCII <code>1..n</code>, <code>Return</code> ou <code>pick(i)</code></td><td><code>Hide()</code>, <code>Commit(variante)</code></td><td><code>IDLE</code></td><td><code>True</code></td></tr>
+              <tr><td><code>POPUP</code></td><td><code>Left</code> / <code>Right</code></td><td><code>Select(index)</code> cyclique</td><td><code>POPUP</code></td><td><code>True</code></td></tr>
+              <tr><td><code>POPUP</code></td><td><code>Escape</code></td><td><code>Hide()</code>, <code>Commit(base)</code></td><td><code>IDLE</code></td><td><code>True</code></td></tr>
+              <tr><td>tout</td><td><code>abort()</code> / <code>reconfigure()</code></td><td>Nettoyage <code>Hide()</code> / <code>Preedit("")</code></td><td><code>IDLE</code></td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Contrat D-Bus partagé (<code>io.github.pio_via.Accentor.Popup</code>)</h3>
+        <p>
+          Défini dans <code>data/dbus/io.github.pio_via.Accentor.Popup.xml</code> et chargé à l'identique par Python et GJS
+          (<code>InterfaceVersion = 2</code>) :
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Membre</th>
+                <th>Rôle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Property</td><td><code>InterfaceVersion (u)</code></td><td>Version de contrat (<code>2</code>) ; bascule automatique en repli natif si incompatibilité.</td></tr>
+              <tr><td>Method</td><td><code>Show(variants, selected, x, y, w, h)</code></td><td>Affiche le popup d'accents ancré au rectangle du curseur.</td></tr>
+              <tr><td>Method</td><td><code>Select(index)</code> / <code>Hide()</code></td><td>Déplace la surbrillance ou masque le popup d'accents.</td></tr>
+              <tr><td>Method</td><td><code>ShowEmoji(x, y, w, h)</code> / <code>HideEmoji()</code></td><td>Affiche ou masque le tableau d'émojis façon Android.</td></tr>
+              <tr><td>Method</td><td><code>EmojiKey(action, text)</code></td><td>Transmet flèches, <code>tab</code>, <code>return</code>, <code>backspace</code> et saisie de recherche.</td></tr>
+              <tr><td>Signal</td><td><code>VariantClicked(index)</code></td><td>Émis lors d'un clic sur une variante accentuée.</td></tr>
+              <tr><td>Signal</td><td><code>EmojiPicked(emoji)</code> / <code>EmojiClosed()</code></td><td>Émis lors de la sélection d'un émoji ou du clic sur <code>✕</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 6. PERFORMANCES & VIE PRIVÉE ================= -->
+      <section class="doc-section" id="performances">
+        <h2>6. Performances &amp; Vie privée</h2>
+        <p>
+          Mesures réelles reproductibles sur Ubuntu 26.04 LTS / GNOME 50.1 Wayland / IBus 1.5.34 via
+          <code>scripts/measure.py --live</code> (735 événements clavier réels) :
+        </p>
+
+        <div class="card-grid">
+          <div class="card">
+            <div class="metric-value">17,0 Mo</div>
+            <div class="metric-label">Mémoire moteur (Pss)</div>
+            <div class="metric-sub">Budget &lt; 50 Mo (~2,9× de marge)</div>
+          </div>
+          <div class="card">
+            <div class="metric-value">0,44 ms</div>
+            <div class="metric-label">Latence en direct (p99)</div>
+            <div class="metric-sub">Budget &lt; 1 ms (0,17 ms touches normales)</div>
+          </div>
+          <div class="card">
+            <div class="metric-value">2,9 µs</div>
+            <div class="metric-label">Noyau HoldCore (p99)</div>
+            <div class="metric-sub">110 000 événements simulés</div>
+          </div>
+          <div class="card">
+            <div class="metric-value">0</div>
+            <div class="metric-label">Réseau &amp; fuites de frappes</div>
+            <div class="metric-sub">Vérifié par test automatisé ADR 0013</div>
+          </div>
+        </div>
+
+        <div class="callout success">
+          <strong>Vie privée par conception (ADR 0013) :</strong> aucune touche, aucun mot, aucun émoji ni message d'exception brut
+          n'est jamais journalisé, affiché ou envoyé sur le réseau. Le journal <code>~/.local/state/accentor/engine.log</code>
+          (permissions <code>0600</code> dans un répertoire <code>0700</code>) ne contient que des durées et noms d'états.
+        </div>
+      </section>
+
+      <!-- ================= PROCÉDURE DE SECOURS ================= -->
+      <section class="doc-section" id="secours">
+        <h2>Procédure de secours (Fail-Open)</h2>
+        <p>
+          Un moteur de saisie se situe directement sur le chemin du clavier. Accentor est conçu en <strong>fail-open</strong>
+          (toute exception interne réinitialise l'état et laisse passer la frappe). En cas de souci, vous gardez toujours la main :
+        </p>
+        <ol>
+          <li>Revenez immédiatement à votre clavier standard avec <kbd>Super</kbd> + <kbd>Espace</kbd>.</li>
+          <li>Désactivez Accentor et restaurez vos sources clavier sauvegardées : <code>accentor-setup disable</code>.</li>
+          <li>Secours manuel depuis un terminal ou un TTY (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd>) :</li>
+        </ol>
+        <div class="code-block">
+          <button class="copy-btn" type="button">Copier</button>
+          <pre><code>gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us')]"
+gnome-extensions disable accentor@pio-via.github.io
+ibus restart</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= 7. ADRs ================= -->
+      <section class="doc-section" id="adrs">
+        <h2>7. Décisions d'architecture (ADRs 0001–0023)</h2>
+        <p>
+          Toutes les décisions structurantes sont archivées individuellement dans <code>docs/decisions/</code> sur GitHub.
+        </p>
+        <input type="search" id="adr-filter" class="adr-filter" placeholder="Filtrer les ADRs (ex: dbus, python, wayland, privacy…)" />
+        <div class="table-wrap">
+          <table id="adr-table">
+            <thead>
+              <tr>
+                <th>ADR</th>
+                <th>Décision</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="adr-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 8. DÉVELOPPEMENT & TESTS ================= -->
+      <section class="doc-section" id="developpement">
+        <h2>8. Développement, Tests &amp; Packaging</h2>
+        <p>
+          La suite qualité <code>make check</code> exécute en ~4 secondes : <code>ruff</code> (lint + formatage),
+          <code>mypy --strict</code>, <code>eslint</code>, <strong>114 tests Python</strong> (<code>pytest</code> + propriétés
+          <code>Hypothesis</code> + test de non-fuite vie privée) et <strong>11 tests Node.js</strong> (géométrie popup + catalogue/recherche émojis).
+        </p>
+
+        <div class="code-block">
+          <button class="copy-btn" type="button">Copier</button>
+          <pre><code>make venv               # Crée .venv et installe les dépendances dev
+npm install             # Installe ESLint pour l'extension GNOME
+make check              # Lance ruff, eslint, mypy --strict, pytest --cov, node --test
+make dist               # Génère .deb, .shell-extension.zip, .tar.gz et SHA256SUMS.txt
+make install-extension  # Installe uniquement l'extension dans ~/.local (sans sudo)
+make install            # Installe le moteur IBus + extension (réversible)
+make uninstall          # Désinstalle proprement et restaure les sources clavier</code></pre>
+        </div>
+      </section>
+
+      <!-- ================= CHANGELOG & ROADMAP ================= -->
+      <section class="doc-section" id="changelog">
+        <h2>Changelog &amp; Feuille de route</h2>
+
+        <h3><code>v0.3.0</code> — 10 décembre 2026</h3>
+        <ul>
+          <li><strong>Tableau d'émojis façon Android</strong> dans l'extension GNOME Shell 50 (8 catégories + Récents, recherche bilingue FR/EN, multi-insertion, thème clair/sombre).</li>
+          <li><strong>Touche &amp; mode configurables</strong> (<code>emoji-key</code> : Alt G, Alt D/AltGr, Ctrl D, Menu, F9, F12 ; <code>emoji-trigger</code> : maintien ou appui simple).</li>
+          <li><strong>Repli natif IBus</strong> de 7 pages d'émojis lorsque l'extension GNOME n'est pas activée.</li>
+          <li><strong>Correctif GNOME Shell 50</strong> : suppression du paramètre déprécié <code>affectsInputRegion</code> dans <code>addTopChrome()</code>.</li>
+        </ul>
+
+        <h3><code>v0.2.0</code> — 6 décembre 2026</h3>
+        <ul>
+          <li>Application graphique autonome <strong>GTK4 / libadwaita</strong> (<code>accentor-prefs</code>) pour gérer, créer et importer des packs TOML à chaud.</li>
+          <li>Ajout des packs intégrés <strong>Deutsch</strong> (<code>ß → ẞ</code>), <strong>Italiano</strong> et <strong>Português</strong>.</li>
+          <li>Génération automatique des notes de release GitHub depuis <code>CHANGELOG.md</code>.</li>
+        </ul>
+
+        <h3><code>v0.1.0</code> / <code>v0.1.1</code> — 6 décembre 2026</h3>
+        <ul>
+          <li>Identité <strong>Accentor</strong>, noyau pur <code>HoldCore</code>, moteur IBus + extension GNOME Shell 50, GSettings, packagers <code>.deb</code>/<code>.tar.gz</code>/<code>.zip</code> et hook <code>&lt;setup&gt;</code>.</li>
+        </ul>
+
+        <h3>Feuille de route</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Version</th>
+                <th>Évolutions prévues</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>v1.0</code></strong></td>
+                <td>Classement par fréquences de la langue + historique local SQLite (vie privée stricte), exclusions par application (terminaux, jeux), traduction complète (<code>gettext</code>), soumission officielle <code>extensions.gnome.org</code>.</td>
+              </tr>
+              <tr>
+                <td><strong><code>v2.0</code></strong></td>
+                <td>Classement contextuel via préfixe du mot (<code>RankContext.preceding_text</code>), adaptateur <code>fcitx5</code> pour KDE Plasma réutilisant <code>HoldCore</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        <div><strong>Accentor v0.3.0</strong> — Licence <code>GPL-3.0-or-later</code> &bull; Auteur : PIO</div>
+        <div>
+          <a href="https://github.com/PIO-VIA/accentor" target="_blank" rel="noopener">Dépôt GitHub</a> &middot;
+          <a href="https://github.com/PIO-VIA/accentor/releases" target="_blank" rel="noopener">Releases</a> &middot;
+          <a href="https://github.com/PIO-VIA/accentor/issues" target="_blank" rel="noopener">Issues</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
