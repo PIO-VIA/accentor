@@ -9,7 +9,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 APP_NAME="accentor"
 DBUS_BUS_NAME="io.github.pio_via.Accentor"
 DBUS_INTERFACE="io.github.pio_via.Accentor.Popup"
-GSETTINGS_SCHEMA="io.github.pio_via.Accentor"
+GSETTINGS_SCHEMA="org.gnome.shell.extensions.accentor"
 EXT_UUID="accentor@pio-via.github.io"
 VERSION="0.3.0"
 

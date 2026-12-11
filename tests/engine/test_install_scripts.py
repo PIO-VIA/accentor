@@ -93,8 +93,8 @@ def test_build_packages_produces_valid_zip_deb_tarball_and_sums(tmp_path: Path) 
             "LICENSE",
             f"dbus/{DBUS_INTERFACE}.xml",
             f"schemas/{GSETTINGS_SCHEMA_ID}.gschema.xml",
-            "schemas/gschemas.compiled",
         } <= names
+        assert "schemas/gschemas.compiled" not in names
 
     if shutil.which("dpkg-deb") and shutil.which("glib-compile-schemas"):
         deb_path = build_deb_package(root, tmp_path, version="0.1.0")

@@ -17,12 +17,12 @@ const DBUS_INTERFACE_VERSION = 2;
 const DBUS_XML_FILENAME = 'io.github.pio_via.Accentor.Popup.xml';
 
 /**
- * Load the shared D-Bus introspection XML bundled with the extension (or from repo data/dbus/).
+ * Locate the shared D-Bus introspection XML bundled with the extension (or from repo data/dbus/).
  *
  * @param {string} extensionPath
- * @returns {string}
+ * @returns {Gio.File}
  */
-function loadSharedDbusXml(extensionPath) {
+function findSharedDbusXmlFile(extensionPath) {
     const candidates = [
         GLib.build_filenamev([extensionPath, 'dbus', DBUS_XML_FILENAME]),
         GLib.build_filenamev([extensionPath, '..', 'data', 'dbus', DBUS_XML_FILENAME]),
@@ -30,10 +30,8 @@ function loadSharedDbusXml(extensionPath) {
 
     for (const filePath of candidates) {
         const file = Gio.File.new_for_path(filePath);
-        if (file.query_exists(null)) {
-            const [, bytes] = file.load_contents(null);
-            return new TextDecoder('utf-8').decode(bytes);
-        }
+        if (file.query_exists(null))
+            return file;
     }
 
     throw new Error(`accentor: shared D-Bus XML not found (${DBUS_XML_FILENAME})`);
@@ -48,11 +46,13 @@ export default class AccentorExtension extends Extension {
         this._busOwnerId = 0;
         this._settings = null;
         this._settingsHandlers = [];
+        this._cancellable = null;
     }
 
     enable() {
-        const dbusXml = loadSharedDbusXml(this.path);
+        const dbusXmlFile = findSharedDbusXmlFile(this.path);
         this._settings = this._tryGetSettings();
+        this._cancellable = new Gio.Cancellable();
 
         const animationsEnabled = this._settings ? this._settings.get_boolean('animations') : true;
         const themeMode = this._settings ? this._settings.get_string('theme') : 'auto';
@@ -102,6 +102,22 @@ export default class AccentorExtension extends Extension {
             );
         }
 
+        dbusXmlFile.load_contents_async(this._cancellable, (file, res) => {
+            let bytes;
+            try {
+                [, bytes] = file.load_contents_finish(res);
+            } catch {
+                return;
+            }
+            if (!this._cancellable || this._cancellable.is_cancelled())
+                return;
+
+            const dbusXml = new TextDecoder('utf-8').decode(bytes);
+            this._exportDbusService(dbusXml);
+        });
+    }
+
+    _exportDbusService(dbusXml) {
         const serviceImpl = {
             get InterfaceVersion() {
                 return DBUS_INTERFACE_VERSION;
@@ -156,6 +172,11 @@ export default class AccentorExtension extends Extension {
     }
 
     disable() {
+        if (this._cancellable) {
+            this._cancellable.cancel();
+            this._cancellable = null;
+        }
+
         if (this._settings) {
             for (const handlerId of this._settingsHandlers)
                 this._settings.disconnect(handlerId);

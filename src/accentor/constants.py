@@ -13,7 +13,7 @@ DBUS_OBJECT_PATH: Final[str] = "/io/github/pio_via/Accentor/Popup"
 DBUS_INTERFACE: Final[str] = f"{APP_ID}.Popup"
 DBUS_POPUP_BUS_NAME: Final[str] = DBUS_INTERFACE
 DBUS_INTERFACE_VERSION: Final[int] = 2
-GSETTINGS_SCHEMA_ID: Final[str] = APP_ID
+GSETTINGS_SCHEMA_ID: Final[str] = "org.gnome.shell.extensions.accentor"
 EXTENSION_UUID: Final[str] = "accentor@pio-via.github.io"
 
 # Core hold-key defaults and invariants.

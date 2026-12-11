@@ -64,8 +64,13 @@ def _which(binary: str) -> str:
     return resolved
 
 
-def _populate_extension_tree(root: Path, dest_dir: Path) -> None:
-    """Copy GNOME Shell extension files, shared D-Bus XML, and compiled GSettings schema."""
+def _populate_extension_tree(
+    root: Path,
+    dest_dir: Path,
+    *,
+    compile_schemas: bool = True,
+) -> None:
+    """Copy GNOME Shell extension files, shared D-Bus XML, and GSettings schema."""
     glib_compile = _which("glib-compile-schemas")
     dest_dir.mkdir(parents=True, exist_ok=True)
     for name in EXTENSION_FILES:
@@ -81,20 +86,24 @@ def _populate_extension_tree(root: Path, dest_dir: Path) -> None:
     schema_src = root / "data" / "schemas" / f"{GSETTINGS_SCHEMA_ID}.gschema.xml"
     shutil.copy2(schema_src, schema_dir / schema_src.name)
 
+    cmd = [glib_compile, "--strict"]
+    if not compile_schemas:
+        cmd.append("--dry-run")
+    cmd.append(str(schema_dir))
     subprocess.run(  # noqa: S603 - fixed local glib-compile-schemas invocation
-        [glib_compile, "--strict", str(schema_dir)],
+        cmd,
         check=True,
     )
 
 
 def build_extension_zip(root: Path, out_dir: Path, *, version: str) -> Path:
-    """Build an extensions.gnome.org-ready zip bundle with compiled GSettings schema."""
+    """Build an extensions.gnome.org-ready zip bundle (GNOME 45+ compiles schemas on install)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     archive_path = out_dir / f"{EXTENSION_UUID}-{version}.shell-extension.zip"
 
     with tempfile.TemporaryDirectory(prefix="accentor-ext-") as tmp:
         stage = Path(tmp)
-        _populate_extension_tree(root, stage)
+        _populate_extension_tree(root, stage, compile_schemas=False)
         with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for file_path in sorted(stage.rglob("*")):
                 if file_path.is_file():

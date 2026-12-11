@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <schemalist>
-  <schema id="io.github.pio_via.Accentor" path="/io/github/pio-via/accentor/">
+  <schema id="org.gnome.shell.extensions.accentor" path="/org/gnome/shell/extensions/accentor/">
     <key name="hold-ms" type="i">
       <range min="50" max="2000"/>
       <default>300</default>

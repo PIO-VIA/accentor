@@ -1,11 +1,10 @@
 {
   "uuid": "accentor@pio-via.github.io",
   "name": "Accentor",
-  "description": "Cursor-anchored accent variant popup for the Accentor IBus input method.",
+  "description": "Cursor-anchored accent variant popup and Android-style emoji board for the Accentor IBus input method. Requires the companion Accentor IBus engine (.deb or tar.gz) from https://github.com/PIO-VIA/accentor (docs: https://pio-via.github.io/accentor/).",
   "shell-version": [
     "50"
   ],
-  "settings-schema": "io.github.pio_via.Accentor",
-  "url": "https://github.com/PIO-VIA/accentor",
-  "version": 1
+  "settings-schema": "org.gnome.shell.extensions.accentor",
+  "url": "https://github.com/PIO-VIA/accentor"
 }

@@ -5,7 +5,7 @@
 set -eu
 
 APP_NAME="accentor"
-GSETTINGS_SCHEMA="io.github.pio_via.Accentor"
+GSETTINGS_SCHEMA="org.gnome.shell.extensions.accentor"
 EXT_UUID="accentor@pio-via.github.io"
 
 USER_SHARE="$HOME/.local/share/$APP_NAME"
